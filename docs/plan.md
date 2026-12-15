@@ -33,7 +33,7 @@ Order (each is a full sourced casefile with a detection rule):
 - [x] Add `--json` output for `list` and `show` (scriptable)
 - [x] `verify` + `stats` commands
 - [x] Unit tests for the data schema (15 node:test cases, fixture-based)
-- [ ] Package as an installable bin (`npm i -g` or a single binary)
+- [x] Package as an installable bin (`npm i -g` or a single binary) — `npm link` in `tool/` exposes `hello`
 - **Exit:** `npm test` green; `hello list --json` returns valid JSON.
 
 ## Phase 4 — Lab ecosystem

@@ -3,14 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Mr. Robot bölümlerini, tekniklerini ve lab'ları gösteren CLI.",
+  "description": "hello — show Mr. Robot casefiles, techniques, and labs from one place.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "verify": "node src/cli.ts verify"
   },
   "bin": {
     "hello": "./src/cli.ts"
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "license": "MIT",
+  "files": [
+    "src"
+  ]
 }
