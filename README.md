@@ -24,10 +24,11 @@ metadata mirror.
 ## Quick start
 
 ```bash
-# 1) Site
+# 1) Site (includes the in-browser Steel Mountain lab at /lab/steel-mountain/)
 cd site
 npm install
 npm run dev        # http://localhost:4321
+npm test           # simulator + CLI tests
 
 # 2) CLI (zero dependencies, Node 22+; or `npm link` in tool/ for `hello`)
 node tool/src/cli.ts list

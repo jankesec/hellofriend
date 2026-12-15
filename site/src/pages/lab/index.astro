@@ -97,22 +97,29 @@ const startCommand = (id: string) => `hello lab ${id} --up`;
   <p class="eyebrow">// lab</p>
   <h1>Lab</h1>
   <p class="lead">
-    Isolated scenarios built from the casefiles. Container labs boot with Docker
-    Compose on an internal network with no internet egress; walkthroughs are
-    documented by hand and assume a target you own.
+    Isolated scenarios built from the casefiles. Run the Steel Mountain
+    scenario directly in your browser, or boot the container labs with Docker
+    Compose on an internal network with no internet egress.
   </p>
 
-  {firstContainer && (
-    <div class="terminal" aria-label="Lab CLI example">
-      <div class="terminal-bar">{firstContainer.id} / start</div>
-      <pre><span class="cmd">$</span> {startCommand(firstContainer.id)}
-<span class="out">lab ready → docker compose exec attacker bash
-check  → hello show {firstContainer.id}</span>
+  <div class="actions">
+    <a class="btn primary" href="/lab/steel-mountain/">
+      run Steel Mountain in your browser →
+    </a>
+  </div>
 
-<span class="cmd">$</span> hello lab {firstContainer.id} --down
-<span class="out">lab stopped.</span></pre>
-    </div>
-  )}
+  <div class="terminal" aria-label="Lab CLI example">
+    <div class="terminal-bar">steel-mountain / browser lab</div>
+    <pre><span class="cmd">$</span> modbus read hr 0 2
+<span class="out">HR[0] = 220 (22.0 C)   HR[1] = 1 (fan mode: auto)</span>
+
+<span class="cmd">$</span> modbus write hr 0 320
+<span class="out">TX  0002 0000 0006 01 06 00 00 01 40
+OK  HR[0] = 320 (32.0 C)</span>
+
+<span class="cmd">$</span> check
+<span class="out">[+] FSOCIETY&#123;setpoint_32_fan_off&#125;</span></pre>
+  </div>
 
   <div class="stats" aria-label="lab stats">
     <div class="stat">
@@ -151,7 +158,13 @@ check  → hello show {firstContainer.id}</span>
               </div>
               <p class="episode-sub">{lab.summary}</p>
               <p class="cmd-line">
-                <span class="dollar">$</span> <code>{startCommand(lab.id)}</code>
+                {lab.id === "steel-mountain" ? (
+                  <span>browser lab → <code>/lab/steel-mountain/</code></span>
+                ) : (
+                  <>
+                    <span class="dollar">$</span> <code>{startCommand(lab.id)}</code>
+                  </>
+                )}
               </p>
             </div>
             <div class="episode-meta">

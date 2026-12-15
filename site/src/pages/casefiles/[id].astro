@@ -85,6 +85,11 @@ const refUrl = (r: unknown) => (typeof r === "string" ? r : (r as any).url);
             <p class="path" style="margin-top: 0.5rem;">
               check: {ep.lab.check}
             </p>
+            {ep.id === "steel-mountain" && (
+              <p style="margin: 0.85rem 0 0;">
+                <a class="btn primary" href="/lab/steel-mountain/">run in browser →</a>
+              </p>
+            )}
           </div>
         )}
 

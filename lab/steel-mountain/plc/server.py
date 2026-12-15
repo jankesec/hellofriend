@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Steel Mountain lab — HVAC denetleyicisi (Modbus TCP, birim 1).
+"""Steel Mountain lab — HVAC controller (Modbus TCP, unit 1).
 
 Harita:
   holding register 0 : setpoint x10  (220 = 22.0 C)
-  holding register 1 : fan modu      (1 = otomatik)
-  coil 0             : fan rolesi    (1 = açık, 0 = kapalı)
+  holding register 1 : fan mode      (1 = auto)
+  coil 0             : fan relay     (1 = on, 0 = off)
 
-Bu sunucu yalnızca lab ağında çalışır; gerçek bir cihazı temsil etmez.
+This server runs only on the lab network; it does not represent a real device.
 """
 from pymodbus.datastore import (
     ModbusSequentialDataBlock,
@@ -29,6 +29,6 @@ def build_context() -> ModbusServerContext:
 
 
 if __name__ == "__main__":
-    print("[plc] Modbus TCP dinleniyor: 0.0.0.0:502 (unit 1)", flush=True)
-    print("[plc] setpoint=22.0C fan=acik", flush=True)
+    print("[plc] listening on Modbus TCP 0.0.0.0:502 (unit 1)", flush=True)
+    print("[plc] setpoint=22.0C fan=on", flush=True)
     StartTcpServer(context=build_context(), address=("0.0.0.0", 502))
