@@ -1,0 +1,131 @@
+---
+import Base from "../layouts/Base.astro";
+import data from "../../../data/episodes.json";
+
+const episodes = data.episodes;
+const featured = episodes.filter((ep) => ep.lab);
+const techCount = episodes.reduce((n, e) => n + e.techniques.length, 0);
+const labCount = episodes.filter((e) => e.lab).length;
+const walkCount = episodes.filter((e) => e.walkthrough).length;
+const detCount = episodes.reduce((n, e) => n + e.detections.length, 0);
+---
+
+<Base title="hellofriend">
+  <section class="hero">
+    <p class="eyebrow">// the attacks in Mr. Robot, explained for real</p>
+    <h1 class="hero-title">
+      hello, <span class="glitch" data-text="friend.">friend.</span>
+    </h1>
+    <p class="lead">
+      Every hack in the show becomes a sourced casefile — a write-up, an ATT&CK
+      mapping, and a runnable lab. Fiction on one side, reality on the other.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="/casefiles">read the casefiles →</a>
+      <a class="btn" href="#lab">start the lab</a>
+    </div>
+
+    <div class="stats" aria-label="project stats">
+      <div class="stat">
+        <span class="num">{episodes.length}</span>
+        <span class="label">casefiles</span>
+      </div>
+      <div class="stat">
+        <span class="num">{techCount}</span>
+        <span class="label">techniques</span>
+      </div>
+      <div class="stat">
+        <span class="num">{labCount + walkCount}</span>
+        <span class="label">labs &amp; walkthroughs</span>
+      </div>
+      <div class="stat">
+        <span class="num">{detCount}</span>
+        <span class="label">detection rules</span>
+      </div>
+    </div>
+
+    <div class="terminal" aria-label="CLI example">
+      <div class="terminal-bar">hello — show a casefile</div>
+      <pre><span class="cmd">$</span> hello show steel-mountain
+<span class="out">Steel Mountain  S1  published
+Breaking into the climate control
+
+T0836  Modbus holding register write
+T0846  Remote system discovery (502/tcp)
+
+lab  lab/steel-mountain  intermediate · 45 min</span>
+
+<span class="cmd">$</span> hello lab steel-mountain --up
+<span class="out">lab ready. enter: docker compose exec attacker bash</span></pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Three surfaces, one source</h2>
+    </div>
+    <div class="grid three">
+      <div class="card">
+        <span class="kicker">01 / write-up</span>
+        <h3>Casefiles</h3>
+        <p>The scene vs. the reality: which technique, which protocol, which detection — fully sourced.</p>
+      </div>
+      <div class="card">
+        <span class="kicker">02 / tool</span>
+        <h3>hello CLI</h3>
+        <p>Show a casefile's ATT&CK mapping and lab commands from the terminal. Zero dependencies.</p>
+      </div>
+      <div class="card">
+        <span class="kicker">03 / lab</span>
+        <h3>Isolated scenarios</h3>
+        <p>Docker Compose targets on an internal network. No internet egress.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="lab">
+    <div class="section-head">
+      <h2>Lab</h2>
+      <a href="/casefiles/steel-mountain">steel-mountain →</a>
+    </div>
+    <p class="lead">
+      The first scenario is a building-automation network: write the climate
+      setpoint over Modbus TCP. One command up, one command down.
+    </p>
+    <div class="terminal" style="margin-top: 1.4rem;">
+      <div class="terminal-bar">steel-mountain / modbus</div>
+      <pre><span class="cmd">$</span> node tool/src/cli.ts lab steel-mountain --up
+<span class="cmd">$</span> docker compose exec attacker bash
+<span class="out">attacker:~# python /app/attacker/solve.py
+attacker:~# python /app/attacker/check.py
+[+] FSOCIETY&#123;...&#125;</span></pre>
+    </div>
+    <p class="note"><a href="/lab/">all labs &amp; walkthroughs →</a></p>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Casefiles</h2>
+      <a href="/casefiles">all →</a>
+    </div>
+    <div class="episode-list">
+      {episodes.map((ep, i) => (
+        <a class="episode-row" href={`/casefiles/${ep.id}`}>
+          <span class="idx">{String(i + 1).padStart(2, "0")}</span>
+          <div class="episode-body">
+            <div class="episode-title">
+              {ep.title} <span class={`badge ${ep.status === "published" ? "live" : "draft"}`}>
+                {ep.status === "published" ? "published" : "draft"}
+              </span>
+            </div>
+            <p class="episode-sub">{ep.subtitle}</p>
+          </div>
+          <div class="episode-meta">
+            S{ep.season} · {ep.episode}<br />
+            {ep.techniques.map((t) => t.attck).join(" · ")}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

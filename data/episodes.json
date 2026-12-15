@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "updated": "2026-12-03",
+  "episodes": [
+    {
+      "id": "steel-mountain",
+      "season": 1,
+      "episode": "eps1.4_3xpl0its.wmv",
+      "title": "Steel Mountain",
+      "subtitle": "Breaking into the climate control",
+      "summary": "fsociety reaches a data facility's HVAC system with a Raspberry Pi to destroy tape backups. In the real world that is a building-automation attack: reach a Modbus or BACnet controller and write to the setpoint.",
+      "status": "published",
+      "verified": true,
+      "verifiedDate": "2026-12-03",
+      "techniques": [
+        {
+          "name": "Modbus holding register write",
+          "attck": "T0836",
+          "tactic": "Impair Process Control"
+        },
+        {
+          "name": "Remote system discovery (502/tcp)",
+          "attck": "T0846",
+          "tactic": "Discovery"
+        }
+      ],
+      "article": "content/casefiles/steel-mountain.md",
+      "lab": {
+        "path": "lab/steel-mountain",
+        "difficulty": "intermediate",
+        "duration": "45 min",
+        "entry": "docker compose up -d --build",
+        "check": "docker compose exec attacker python /app/attacker/check.py"
+      },
+      "detections": [
+        "lab/steel-mountain/detections/hvac-setpoint-change.yml",
+        "lab/steel-mountain/detections/modbus-write.rules"
+      ],
+      "references": [
+        {
+          "title": "Rolling Stone — Four of the Show's Best Hacks",
+          "url": "https://www.rollingstone.com/culture/culture-news/mr-robot-four-of-the-shows-best-hacks-explained-180924/"
+        },
+        {
+          "title": "CISA — Compromise of U.S. Water Treatment Facility (AA21-042A)",
+          "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-042a"
+        },
+        {
+          "title": "Krebs on Security — Target Hackers Broke In Via HVAC Company",
+          "url": "https://krebsonsecurity.com/2014/02/target-hackers-broke-in-via-hvac-company/"
+        },
+        {
+          "title": "Modbus Application Protocol Specification V1.1b3",
+          "url": "https://modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf"
+        }
+      ]
+    },
+    {
+      "id": "hello-friend",
+      "season": 1,
+      "episode": "eps1.0_hellofriend.mov",
+      "title": "hello, friend",
+      "subtitle": "Hacking the person",
+      "summary": "The pilot's opening move was not an exotic exploit — it was a weak Wi-Fi network, OSINT, and trust. Why the human remains the shortest path in.",
+      "status": "published",
+      "verified": true,
+      "verifiedDate": "2026-12-03",
+      "techniques": [
+        {
+          "name": "Open-source intelligence (OSINT)",
+          "attck": "T1593",
+          "tactic": "Reconnaissance"
+        },
+        {
+          "name": "Impersonation / pretext",
+          "attck": "T1656",
+          "tactic": "Defense Evasion"
+        }
+      ],
+      "article": "content/casefiles/hello-friend.md",
+      "lab": null,
+      "walkthrough": "lab/hello-friend/README.md",
+      "detections": [
+        "lab/hello-friend/detections/wifi-auth-failures.yml"
+      ],
+      "references": [
+        {
+          "title": "Backup Wrap Up — Social Engineering Lessons from Episode 1",
+          "url": "https://www.backupwrapup.com/social-engineering-lessons-mr-robot-episode-1/"
+        },
+        {
+          "title": "MITRE ATT&CK — T1593 Search Open Websites/Domains",
+          "url": "https://attack.mitre.org/techniques/T1593/"
+        },
+        {
+          "title": "MITRE ATT&CK — T1656 Impersonation",
+          "url": "https://attack.mitre.org/techniques/T1656/"
+        },
+        {
+          "title": "MITRE CWE — CWE-521 Weak Password Requirements",
+          "url": "https://cwe.mitre.org/data/definitions/521.html"
+        },
+        {
+          "title": "aircrack-ng — How to crack WPA/WPA2",
+          "url": "https://www.aircrack-ng.org/doku.php?id=cracking_wpa"
+        }
+      ]
+    },
+    {
+      "id": "zer0-day",
+      "season": 1,
+      "episode": "eps1.9_zer0-day.avi",
+      "title": "5/9",
+      "subtitle": "The wiper disguised as ransomware",
+      "summary": "fsociety encrypts E Corp's records and destroys the keys, making recovery impossible. A wiper, not ransomware — with NotPetya as the real-world precedent.",
+      "status": "published",
+      "verified": true,
+      "verifiedDate": "2026-12-03",
+      "techniques": [
+        {
+          "name": "Data encrypted for impact",
+          "attck": "T1486",
+          "tactic": "Impact"
+        },
+        {
+          "name": "Inhibit system recovery",
+          "attck": "T1490",
+          "tactic": "Impact"
+        }
+      ],
+      "article": "content/casefiles/zer0-day.md",
+      "lab": null,
+      "walkthrough": "lab/zer0-day/README.md",
+      "detections": [
+        "lab/zer0-day/detections/inhibit-system-recovery.yml"
+      ],
+      "references": [
+        {
+          "title": "Entertainment Weekly — season 1 finale recap",
+          "url": "https://ew.com/recap/mr-robot-season-1-finale/"
+        },
+        {
+          "title": "MITRE ATT&CK — T1486 Data Encrypted for Impact",
+          "url": "https://attack.mitre.org/techniques/T1486/"
+        },
+        {
+          "title": "MITRE ATT&CK — T1490 Inhibit System Recovery",
+          "url": "https://attack.mitre.org/techniques/T1490/"
+        },
+        {
+          "title": "Wired — The Untold Story of NotPetya",
+          "url": "https://www.wired.com/story/notpetya-cyberattack-ukraine-russia-code-crashed-the-world/"
+        },
+        {
+          "title": "ESET — What is wiper malware",
+          "url": "https://www.eset.com/blog/en/business-topics/prevention-and-awareness/what-is-wiper-malware/"
+        }
+      ]
+    },
+    {
+      "id": "femtocell",
+      "season": 2,
+      "episode": "eps2.4_m4ster-s1ave.aes",
+      "title": "Femtocell",
+      "subtitle": "A rogue cell tower in the office",
+      "summary": "fsociety plants a hacked femtocell that impersonates a cell tower and automatically captures every FBI phone on E Corp's 23rd floor. In the real world that is a rogue base station / IMSI catcher, made possible because cellular authentication is one-way: the phone never verifies the network.",
+      "status": "published",
+      "verified": true,
+      "verifiedDate": "2026-12-03",
+      "techniques": [
+        {
+          "name": "Rogue base station (Adversary-in-the-Middle)",
+          "attck": "T1557",
+          "tactic": "Collection"
+        },
+        {
+          "name": "Cellular traffic sniffing",
+          "attck": "T1040",
+          "tactic": "Credential Access"
+        }
+      ],
+      "article": "content/casefiles/femtocell.md",
+      "lab": null,
+      "walkthrough": "lab/femtocell/README.md",
+      "detections": [
+        "lab/femtocell/detections/imsi-catcher.yml"
+      ],
+      "references": [
+        {
+          "title": "Wikipedia — Eps2.4_m4ster-s1ave.aes (S2E6)",
+          "url": "https://en.wikipedia.org/wiki/Eps2.4_m4ster-s1ave.aes"
+        },
+        {
+          "title": "The Verge — Mr. Robot Hack Report: rogue femtocell",
+          "url": "https://www.theverge.com/2016/8/3/12371816/mr-robot-hack-report-s2-e4-logic-bomb"
+        },
+        {
+          "title": "Vulture — How Mr. Robot's Most Complicated Hack Came Together",
+          "url": "https://www.vulture.com/2016/08/mr-robot-biggest-hack-yet-how-it-came-together.html"
+        },
+        {
+          "title": "iSEC Partners — I Can Hear You Now (Black Hat USA 2013)",
+          "url": "https://isecpartners.github.io/femtocell/blackhat/2013/08/19/femtocell-slides.html"
+        },
+        {
+          "title": "SRLabs — SnoopSnitch",
+          "url": "https://opensource.srlabs.de/projects/snoopsnitch"
+        },
+        {
+          "title": "UW — SeaGlass: Enabling City-Wide IMSI-Catcher Detection",
+          "url": "https://homes.cs.washington.edu/~yoshi/papers/seaglass-imsi-catcher-2017.pdf"
+        },
+        {
+          "title": "MITRE ATT&CK — T1557 Adversary-in-the-Middle",
+          "url": "https://attack.mitre.org/techniques/T1557/"
+        },
+        {
+          "title": "MITRE ATT&CK — T1040 Network Sniffing",
+          "url": "https://attack.mitre.org/techniques/T1040/"
+        }
+      ]
+    },
+    {
+      "id": "deus-group",
+      "season": 4,
+      "episode": "409 Conflict",
+      "title": "Deus Group: draining the 1% of the 1%",
+      "subtitle": "Social engineering, account takeover, and wire fraud",
+      "summary": "Elliot and Darlene rob the Deus Group — the billionaire cabal — by matching phone numbers to Cyprus National Bank accounts, intercepting the 2FA codes, and draining the funds. The real precedent is the Bangladesh Bank SWIFT heist: fraudulent payment messages that moved $81 million before anyone noticed.",
+      "status": "published",
+      "verified": true,
+      "verifiedDate": "2026-12-03",
+      "techniques": [
+        {
+          "name": "Phishing / social engineering",
+          "attck": "T1566",
+          "tactic": "Initial Access"
+        },
+        {
+          "name": "Valid accounts (account takeover)",
+          "attck": "T1078",
+          "tactic": "Initial Access"
+        },
+        {
+          "name": "Multi-factor authentication interception",
+          "attck": "T1111",
+          "tactic": "Credential Access"
+        },
+        {
+          "name": "Ingress tool transfer",
+          "attck": "T1105",
+          "tactic": "Command and Control"
+        },
+        {
+          "name": "Data manipulation (forged payment)",
+          "attck": "T1565",
+          "tactic": "Impact"
+        },
+        {
+          "name": "Account access removal",
+          "attck": "T1531",
+          "tactic": "Impact"
+        }
+      ],
+      "article": "content/casefiles/deus-group.md",
+      "lab": null,
+      "walkthrough": "lab/deus-group/README.md",
+      "detections": [
+        "lab/deus-group/detections/wire-fraud.yml"
+      ],
+      "references": [
+        {
+          "title": "Reuters — Bangladesh Bank hackers compromised SWIFT software",
+          "url": "https://www.reuters.com/article/world/exclusive-bangladesh-bank-hackers-compromised-swift-software-warning-issued-idUSKCN0XM0DW/"
+        },
+        {
+          "title": "Reuters — NY Fed first rejected cyber-heist transfers, then moved $81 million",
+          "url": "https://www.reuters.com/article/us-cyber-heist-bangladesh-idUSKCN0YR0VN/"
+        },
+        {
+          "title": "U.S. DOJ — United States v. Jon Chang Hyok et al. (indictment)",
+          "url": "https://www.justice.gov/d9/press-releases/attachments/2021/02/17/dprk_hacking_-_indictment_0_0.pdf"
+        },
+        {
+          "title": "CISA — Guidance on the North Korean Cyber Threat",
+          "url": "https://www.cisa.gov/sites/default/files/2020-04/DPRK_Cyber_Threat_Advisory_04152020_S508C.pdf"
+        },
+        {
+          "title": "MITRE ATT&CK — T1111 Multi-Factor Authentication Interception",
+          "url": "https://attack.mitre.org/techniques/T1111/"
+        },
+        {
+          "title": "NIST SP 800-63B — Authentication and Authenticator Management",
+          "url": "https://pages.nist.gov/800-63-4/sp800-63b.html"
+        }
+      ]
+    }
+  ]
+}

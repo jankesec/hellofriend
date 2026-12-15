@@ -1,0 +1,33 @@
+title: Inhibit System Recovery (Shadow Copy / Backup Deletion)
+id: 9a1d2c63-4b7e-4f2a-9d0c-1e5b8f3a6c77
+status: experimental
+description: >
+  Detects process-creation events for deleting shadow copies or backup
+  catalogs, a hallmark of ransomware and wiper behavior (MITRE T1490).
+author: Sevban Dönmez
+date: 2026/12/03
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\vssadmin.exe'
+      - '\wbadmin.exe'
+      - '\bcdedit.exe'
+    CommandLine|contains:
+      - 'delete shadows'
+      - 'delete catalog'
+      - 'recoveryenabled no'
+  condition: selection
+fields:
+  - Image
+  - CommandLine
+  - User
+falsepositives:
+  - Legitimate backup administration
+  - Planned recovery reconfiguration
+level: high
+tags:
+  - attack.impact
+  - attack.t1490

@@ -1,0 +1,38 @@
+---
+import Base from "../../layouts/Base.astro";
+import data from "../../../../data/episodes.json";
+
+const episodes = [...data.episodes].sort(
+  (a, b) => a.season - b.season || a.title.localeCompare(b.title),
+);
+---
+
+<Base title="Casefiles" active="casefiles">
+  <p class="eyebrow">// archive</p>
+  <h1>Casefiles</h1>
+  <p class="lead">
+    Each entry represents an attack class: the scene, the real-world
+    counterpart, the ATT&CK mapping, and — where it exists — a runnable lab.
+  </p>
+
+  <div class="episode-list">
+    {episodes.map((ep) => (
+      <a class="episode-row" href={`/casefiles/${ep.id}`}>
+        <div>
+          <div class="episode-title">
+            {ep.title} <span class={`badge ${ep.status === "published" ? "live" : "draft"}`}>
+              {ep.status === "published" ? "published" : "draft"}
+            </span>
+          </div>
+          <p class="episode-sub">{ep.subtitle} — {ep.summary}</p>
+        </div>
+        <div class="episode-meta">
+          S{ep.season} · {ep.episode}<br />
+          {ep.lab ? "lab" : "write-up"}
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <p class="empty">data/episodes.json · updated {data.updated}</p>
+</Base>

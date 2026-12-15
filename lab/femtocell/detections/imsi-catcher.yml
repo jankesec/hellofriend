@@ -1,0 +1,48 @@
+title: Rogue Base Station or IMSI Catcher Indicators (Unexpected Cell Attach)
+id: 8a3f2d91-4c7e-4b2a-9e51-7d0f6a3c8b55
+status: experimental
+description: >
+  Detects cellular network telemetry consistent with a rogue femtocell or IMSI
+  catcher: a mobile station attaching to a cell ID or Location Area Code (LAC)
+  that is not in the operator's inventory, a cell with no advertised
+  neighbors, or a cell that negotiates a weak or absent cipher (A5/0 or A5/1).
+references:
+  - https://attack.mitre.org/techniques/T1557/
+  - https://attack.mitre.org/techniques/T1040/
+  - https://opensource.srlabs.de/projects/snoopsnitch
+author: Sevban Dönmez
+date: 2026/12/03
+logsource:
+  category: network
+  product: cellular
+detection:
+  selection:
+    event_type: 'cell_attach'
+  unknown_cell:
+    cell_id|contains: 'unknown'
+  unknown_lac:
+    lac|contains: 'unknown'
+  no_neighbors:
+    neighbor_count: 0
+  weak_cipher:
+    cipher|endswith:
+      - 'A5/0'
+      - 'A5/1'
+  condition: selection and (unknown_cell or unknown_lac or no_neighbors or weak_cipher)
+fields:
+  - imsi
+  - mcc
+  - mnc
+  - cell_id
+  - lac
+  - cipher
+  - neighbor_count
+falsepositives:
+  - A newly commissioned base station not yet present in the inventory
+  - A legitimate cell with ciphering temporarily disabled during maintenance
+level: high
+tags:
+  - attack.collection
+  - attack.credential-access
+  - attack.t1557
+  - attack.t1040

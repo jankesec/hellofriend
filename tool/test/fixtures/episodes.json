@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "updated": "2025-01-15",
+  "episodes": [
+    {
+      "id": "steel-mountain",
+      "season": 1,
+      "episode": "eps1.4_3xpl0its.wmv",
+      "title": "Steel Mountain",
+      "subtitle": "Breaking in",
+      "summary": "Fixture casefile about a building-automation attack.",
+      "status": "published",
+      "verified": true,
+      "verifiedDate": "2025-01-15",
+      "techniques": [
+        { "name": "Modbus write", "attck": "T0836", "tactic": "Impair Process Control" },
+        { "name": "Remote discovery", "attck": "T0846", "tactic": "Discovery" }
+      ],
+      "article": "content/casefiles/steel-mountain.md",
+      "lab": {
+        "path": "lab/steel-mountain",
+        "difficulty": "intermediate",
+        "duration": "45 min",
+        "entry": "docker compose up -d --build",
+        "check": "docker compose exec attacker python /app/attacker/check.py"
+      },
+      "detections": [
+        "lab/steel-mountain/detections/hvac-setpoint-change.yml",
+        "lab/steel-mountain/detections/modbus-write.rules"
+      ],
+      "references": [
+        { "title": "Fixture reference", "url": "https://example.com/steel-mountain" }
+      ]
+    },
+    {
+      "id": "hello-friend",
+      "season": 1,
+      "episode": "eps1.0_hellofriend.mov",
+      "title": "hello, friend",
+      "subtitle": "Hacking the person",
+      "summary": "Fixture casefile about social engineering.",
+      "status": "published",
+      "verified": true,
+      "verifiedDate": "2024-02-29",
+      "techniques": [
+        { "name": "OSINT", "attck": "T1593", "tactic": "Reconnaissance" },
+        { "name": "Impersonation", "attck": "T1656", "tactic": "Defense Evasion" }
+      ],
+      "article": "content/casefiles/hello-friend.md",
+      "lab": null,
+      "walkthrough": "lab/hello-friend/README.md",
+      "detections": ["lab/hello-friend/detections/wifi-auth-failures.yml"],
+      "references": ["Plain string reference"]
+    },
+    {
+      "id": "zer0-day",
+      "season": 1,
+      "episode": "eps1.9_zer0-day.avi",
+      "title": "5/9",
+      "subtitle": "The wiper",
+      "summary": "Fixture draft casefile about a wiper.",
+      "status": "draft",
+      "verified": false,
+      "techniques": [
+        { "name": "Data encrypted for impact", "attck": "T1486", "tactic": "Impact" }
+      ],
+      "article": "content/casefiles/zer0-day.md",
+      "lab": null,
+      "detections": [],
+      "references": []
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "bank": "Cyprus National Bank",
+  "currency": "USD",
+  "known_beneficiaries": [],
+  "accounts": [
+    {
+      "id": "deus_zhang",
+      "owner": "Zhang (Whiterose)",
+      "phone": "+1-212-555-0101",
+      "balance": 275000000,
+      "access_enabled": true,
+      "new_beneficiary": false
+    },
+    {
+      "id": "deus_price",
+      "owner": "Phillip Price",
+      "phone": "+1-212-555-0102",
+      "balance": 210000000,
+      "access_enabled": true,
+      "new_beneficiary": false
+    },
+    {
+      "id": "deus_member_1",
+      "owner": "Deus Member #1",
+      "phone": "+1-212-555-0103",
+      "balance": 140000000,
+      "access_enabled": true,
+      "new_beneficiary": false
+    },
+    {
+      "id": "deus_member_2",
+      "owner": "Deus Member #2",
+      "phone": "+1-212-555-0104",
+      "balance": 98000000,
+      "access_enabled": true,
+      "new_beneficiary": false
+    },
+    {
+      "id": "deus_member_3",
+      "owner": "Deus Member #3",
+      "phone": "+1-212-555-0105",
+      "balance": 72000000,
+      "access_enabled": true,
+      "new_beneficiary": false
+    },
+    {
+      "id": "fsociety_escrow",
+      "owner": "fsociety (attacker beneficiary)",
+      "phone": "+1-917-555-9999",
+      "balance": 0,
+      "access_enabled": true,
+      "new_beneficiary": true
+    }
+  ]
+}

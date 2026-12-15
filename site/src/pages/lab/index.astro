@@ -1,0 +1,196 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import Base from "../../layouts/Base.astro";
+import data from "../../../../data/episodes.json";
+
+// Scanned from the repository at build time — no lab list is hardcoded.
+const LAB_ROOT = fileURLToPath(new URL("../../../../lab", import.meta.url));
+
+const tidy = (s: string) =>
+  s
+    .replace(/\*\*|__|`/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+function firstParagraph(lines: string[], startIdx: number): string {
+  const body = lines.slice(startIdx + 1).join("\n");
+  const block = body.split(/\n\s*\n/).map((s) => s.trim()).find(Boolean);
+  return block ? tidy(block) : "";
+}
+
+type LabEntry = {
+  id: string;
+  name: string;
+  summary: string;
+  difficulty: string;
+  duration: string;
+  kind: "container" | "walkthrough";
+  compose: boolean;
+  casefile: string | null;
+  readme: string;
+};
+
+const episodes = new Map(data.episodes.map((ep) => [ep.id, ep]));
+
+const labs: LabEntry[] = fs.existsSync(LAB_ROOT)
+  ? fs
+      .readdirSync(LAB_ROOT, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => path.join(LAB_ROOT, d.name))
+      .filter((dir) => fs.existsSync(path.join(dir, "README.md")))
+      .map((dir) => {
+        const id = path.basename(dir);
+        const md = fs.readFileSync(path.join(dir, "README.md"), "utf8");
+        const lines = md.split(/\r?\n/);
+        const ep = episodes.get(id);
+
+        const heading = lines.find((l) => /^#\s+\S/.test(l)) ?? "";
+        const name =
+          tidy(heading.replace(/^#\s+/, "").split(" — ")[0]).replace(/\s+lab$/i, "") ||
+          (ep?.title ?? id);
+
+        const difficultyLine = lines.find((l) =>
+          /^\s*[-*]?\s*\**difficulty\**\s*:/i.test(l),
+        );
+        const declared = difficultyLine
+          ? tidy(difficultyLine.split(":").slice(1).join(":"))
+          : "";
+
+        const compose = fs.existsSync(path.join(dir, "docker-compose.yml"));
+        const objectiveIdx = lines.findIndex((l) => /^##\s+objective/i.test(l));
+        const summary =
+          (objectiveIdx >= 0 ? firstParagraph(lines, objectiveIdx) : "") ||
+          (ep?.summary ?? "");
+
+        return {
+          id,
+          name,
+          summary,
+          difficulty: declared || ep?.lab?.difficulty || "self-paced",
+          duration: ep?.lab?.duration || "no time limit",
+          kind: compose ? "container" : "walkthrough",
+          compose,
+          casefile: ep ? `/casefiles/${ep.id}` : null,
+          readme: `lab/${id}/README.md`,
+        } satisfies LabEntry;
+      })
+      .sort(
+        (a, b) =>
+          Number(b.compose) - Number(a.compose) || a.name.localeCompare(b.name),
+      )
+  : [];
+
+const containerCount = labs.filter((l) => l.compose).length;
+const walkCount = labs.length - containerCount;
+const firstContainer = labs.find((l) => l.compose) ?? labs[0];
+
+const startCommand = (id: string) => `hello lab ${id} --up`;
+---
+
+<Base
+  title="Lab"
+  description="Runnable, isolated security labs and documented walkthroughs: one command up, one command down."
+  active="lab"
+>
+  <p class="eyebrow">// lab</p>
+  <h1>Lab</h1>
+  <p class="lead">
+    Isolated scenarios built from the casefiles. Container labs boot with Docker
+    Compose on an internal network with no internet egress; walkthroughs are
+    documented by hand and assume a target you own.
+  </p>
+
+  {firstContainer && (
+    <div class="terminal" aria-label="Lab CLI example">
+      <div class="terminal-bar">{firstContainer.id} / start</div>
+      <pre><span class="cmd">$</span> {startCommand(firstContainer.id)}
+<span class="out">lab ready → docker compose exec attacker bash
+check  → hello show {firstContainer.id}</span>
+
+<span class="cmd">$</span> hello lab {firstContainer.id} --down
+<span class="out">lab stopped.</span></pre>
+    </div>
+  )}
+
+  <div class="stats" aria-label="lab stats">
+    <div class="stat">
+      <span class="num">{labs.length}</span>
+      <span class="label">scenarios</span>
+    </div>
+    <div class="stat">
+      <span class="num">{containerCount}</span>
+      <span class="label">container labs</span>
+    </div>
+    <div class="stat">
+      <span class="num">{walkCount}</span>
+      <span class="label">walkthroughs</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>All labs</h2>
+      <a href="/casefiles/">casefiles →</a>
+    </div>
+
+    {labs.length === 0 ? (
+      <p class="empty">No labs found under lab/.</p>
+    ) : (
+      <div class="episode-list">
+        {labs.map((lab, i) => (
+          <a class="episode-row" href={lab.casefile ?? "/casefiles/"}>
+            <span class="idx">{String(i + 1).padStart(2, "0")}</span>
+            <div class="episode-body">
+              <div class="episode-title">
+                {lab.name}{" "}
+                <span class={`badge ${lab.compose ? "live" : "draft"}`}>
+                  {lab.kind}
+                </span>
+              </div>
+              <p class="episode-sub">{lab.summary}</p>
+              <p class="cmd-line">
+                <span class="dollar">$</span> <code>{startCommand(lab.id)}</code>
+              </p>
+            </div>
+            <div class="episode-meta">
+              {lab.difficulty} · {lab.duration}<br />
+              <span class="path">{lab.readme}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+
+    {walkCount > 0 && (
+      <p class="note">
+        Walkthrough entries ship no container: the start command reports no lab,
+        so follow the README in <code>lab/&lt;id&gt;/</code> instead.
+      </p>
+    )}
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Ground rules</h2>
+    </div>
+    <div class="grid three">
+      <div class="card">
+        <span class="kicker">01 / isolation</span>
+        <h3>Your environment only</h3>
+        <p>Labs are local and self-contained. Never run them against a system you do not own or administer.</p>
+      </div>
+      <div class="card">
+        <span class="kicker">02 / no egress</span>
+        <h3>Contained by default</h3>
+        <p>Container labs sit on a Docker internal network. Nothing reaches the internet; nothing reaches you.</p>
+      </div>
+      <div class="card">
+        <span class="kicker">03 / verify</span>
+        <h3>Prove it worked</h3>
+        <p>Each scenario ships a check that prints the flag. Walkthroughs end with a detection rule to read.</p>
+      </div>
+    </div>
+  </section>
+</Base>

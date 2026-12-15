@@ -1,0 +1,14 @@
+# Steel Mountain — Modbus yazma tespiti
+# 502/tcp üzerinde setpoint yazımı (function 6 ve 16) için temel imzalar.
+# Not: "kim yazdı" bağlamı BMS audit log'undan gelir; bu imzalar yalnızca
+# beklenmeyen yazmayı görünür kılar.
+
+alert modbus any any -> any 502 ( \
+  msg:"MODBUS write single holding register (potansiyel setpoint degisikligi)"; \
+  flow:to_server,established; modbus: function 6; \
+  classtype:attempted-admin; sid:2026120301; rev:1; )
+
+alert modbus any any -> any 502 ( \
+  msg:"MODBUS write multiple holding registers"; \
+  flow:to_server,established; modbus: function 16; \
+  classtype:attempted-admin; sid:2026120302; rev:1; )

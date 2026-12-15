@@ -1,0 +1,28 @@
+title: Excessive WLAN Authentication Failures (Possible PSK Brute Force)
+id: 7f2c9b41-6a1d-4e8b-b3c2-5d9e7a0f1c44
+status: experimental
+description: >
+  Repeated authentication failures against a wireless network within a short
+  window, which can indicate an offline-capture-assisted PSK dictionary attack
+  or an active brute-force attempt.
+author: Sevban Dönmez
+date: 2026/12/03
+logsource:
+  category: network
+  product: wireless
+detection:
+  selection:
+    event_type: 'authentication_failure'
+  condition: selection | count() > 10 by source_mac
+  timeframe: 1m
+fields:
+  - source_mac
+  - bssid
+  - ssid
+falsepositives:
+  - A misconfigured client repeatedly failing to associate
+  - Mass re-association after an AP restart
+level: medium
+tags:
+  - attack.credential-access
+  - attack.t1110

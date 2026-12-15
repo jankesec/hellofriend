@@ -1,0 +1,305 @@
+#!/usr/bin/env node
+/**
+ * hello — show casefiles, techniques, and labs from one place.
+ * Zero dependencies; runs on Node 22+ via native type stripping.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  computeStats,
+  filterEpisodes,
+  findEpisode,
+  formatRow,
+  idColumnWidth,
+  parseArgs,
+  serializeEpisode,
+  serializeEpisodes,
+  verifyEpisodes,
+  type Database,
+  type Episode,
+  type Reference,
+} from "./core.ts";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const DB_PATH = join(ROOT, "data", "episodes.json");
+
+const db: Database = JSON.parse(readFileSync(DB_PATH, "utf8"));
+
+const color = process.stdout.isTTY && !process.env.NO_COLOR;
+const paint = (code: number, text: string) =>
+  color ? `\x1b[${code}m${text}\x1b[0m` : text;
+const bold = (t: string) => paint(1, t);
+const dim = (t: string) => paint(2, t);
+const green = (t: string) => paint(92, t);
+const yellow = (t: string) => paint(93, t);
+const red = (t: string) => paint(91, t);
+
+function wrap(text: string, width = 78): string {
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    if ((line + " " + word).trim().length > width) {
+      lines.push(line.trim());
+      line = word;
+    } else {
+      line += " " + word;
+    }
+  }
+  if (line.trim()) lines.push(line.trim());
+  return lines.join("\n");
+}
+
+function statusBadge(status: Episode["status"]): string {
+  return status === "published" ? green("published") : yellow("draft");
+}
+
+function refText(r: Reference): string {
+  return typeof r === "string" ? r : `${r.title} — ${r.url}`;
+}
+
+function printJson(value: unknown): void {
+  console.log(JSON.stringify(value, null, 2));
+}
+
+function list(args: string[], json: boolean): void {
+  const episodes = args[0] ? filterEpisodes(db.episodes, args[0]) : db.episodes;
+
+  if (json) {
+    printJson(serializeEpisodes(episodes));
+    return;
+  }
+
+  const idWidth = idColumnWidth(episodes);
+  console.log(bold("ID".padEnd(idWidth)) + "  SEASON  STATUS     TITLE");
+  for (const ep of episodes) {
+    const badge =
+      ep.status === "published" ? (t: string) => green(t) : (t: string) => yellow(t);
+    console.log(formatRow(ep, idWidth, badge));
+  }
+  if (args[0] && episodes.length === 0) {
+    console.log(dim(`No casefiles match "${args[0]}".`));
+  }
+  console.log(
+    dim(`\n${episodes.length} records · updated ${db.updated} · data/episodes.json`),
+  );
+}
+
+function show(id: string, json: boolean): number {
+  const ep = findEpisode(db.episodes, id);
+  if (!ep) return notFound(id);
+
+  if (json) {
+    printJson(serializeEpisode(ep));
+    return 0;
+  }
+
+  console.log();
+  console.log(
+    `${bold(ep.title)}  ${dim(`S${ep.season}${ep.episode ? " · " + ep.episode : ""}`)}  ${statusBadge(ep.status)}`,
+  );
+  console.log(bold(ep.subtitle));
+  console.log();
+  console.log(wrap(ep.summary));
+  console.log();
+
+  console.log(bold("Techniques"));
+  for (const t of ep.techniques) {
+    console.log(`  ${green(t.attck.padEnd(8))} ${t.name} ${dim(`(${t.tactic})`)}`);
+  }
+  console.log();
+
+  if (ep.lab) {
+    console.log(bold("Lab"));
+    console.log(`  ${ep.lab.path}  ${dim(`${ep.lab.difficulty} · ${ep.lab.duration}`)}`);
+    console.log(dim(`  start: hello lab ${ep.id} --up`));
+    console.log();
+  }
+
+  if (ep.article) {
+    console.log(bold("Write-up"));
+    console.log(`  ${ep.article}`);
+    console.log();
+  }
+
+  if (ep.walkthrough) {
+    console.log(bold("Walkthrough"));
+    console.log(`  ${ep.walkthrough}`);
+    console.log();
+  }
+
+  if (ep.detections.length > 0) {
+    console.log(bold("Detection rules"));
+    for (const d of ep.detections) console.log(`  ${d}`);
+    console.log();
+  }
+
+  if (ep.references.length > 0) {
+    console.log(bold("References"));
+    for (const r of ep.references) console.log(`  ${refText(r)}`);
+    console.log();
+  }
+
+  return 0;
+}
+
+function notFound(id: string): number {
+  console.error(red(`Casefile not found: ${id}`));
+  console.error(dim("Available records: hello list"));
+  return 1;
+}
+
+function run(command: string, args: string[], cwd: string): number {
+  const result = spawnSync(command, args, { cwd, stdio: "inherit" });
+  if (result.error) {
+    console.error(red(`Could not run: ${command}`));
+    console.error(dim("Is Docker installed and running?"));
+    return 1;
+  }
+  return result.status ?? 1;
+}
+
+function lab(id: string, flags: string[]): number {
+  const ep = findEpisode(db.episodes, id);
+  if (!ep) return notFound(id);
+  if (!ep.lab) {
+    console.log(yellow(`No lab for ${ep.title} yet.`));
+    console.log(dim("Roadmap: README.md"));
+    return 0;
+  }
+
+  const labDir = join(ROOT, ep.lab.path);
+  if (!existsSync(labDir)) {
+    console.error(red(`Lab directory missing: ${ep.lab.path}`));
+    return 1;
+  }
+
+  if (flags.includes("--up")) {
+    console.log(dim(`$ docker compose up -d --build  (${ep.lab.path})`));
+    const code = run("docker", ["compose", "up", "-d", "--build"], labDir);
+    if (code !== 0) return code;
+    console.log();
+    console.log(green("Lab ready."));
+    console.log(`  target : ${ep.lab.path}`);
+    console.log(`  enter  : docker compose exec attacker bash`);
+    console.log(`  check  : ${ep.lab.check ?? "docker compose exec attacker python /app/attacker/check.py"}`);
+    console.log(dim(`  down   : hello lab ${ep.id} --down`));
+    return 0;
+  }
+
+  if (flags.includes("--down")) {
+    console.log(dim(`$ docker compose down  (${ep.lab.path})`));
+    return run("docker", ["compose", "down"], labDir);
+  }
+
+  console.log();
+  console.log(`${bold(ep.title)} ${dim("· lab")}`);
+  console.log(`  path      : ${ep.lab.path}`);
+  console.log(`  difficulty: ${ep.lab.difficulty}`);
+  console.log(`  duration  : ${ep.lab.duration}`);
+  console.log(`  start     : hello lab ${ep.id} --up`);
+  console.log(`  check     : ${ep.lab.check ?? "-"}`);
+  console.log();
+  return 0;
+}
+
+function verify(): number {
+  const results = verifyEpisodes(db.episodes, {
+    exists: (path) => existsSync(join(ROOT, path)),
+  });
+  const idWidth = idColumnWidth(db.episodes);
+  const failures = results.filter((result) => !result.ok);
+
+  console.log(bold("ID".padEnd(idWidth)) + "  RESULT  CHECKS");
+  for (const result of results) {
+    const checks = `${result.checks.length} checked`;
+    console.log(
+      `${result.id.padEnd(idWidth)}  ${result.ok ? green("PASS") : red("FAIL")}    ${dim(checks)}`,
+    );
+    for (const check of result.checks) {
+      if (check.ok) continue;
+      console.log(`  ${red("×")} ${check.name}: ${check.detail}`);
+    }
+  }
+
+  console.log();
+  console.log(
+    `${results.length - failures.length} passed · ${failures.length} failed`,
+  );
+  return failures.length > 0 ? 1 : 0;
+}
+
+function stats(): void {
+  const counts = computeStats(db.episodes);
+  const rows: Array<[string, number]> = [
+    ["casefiles", counts.casefiles],
+    ["published", counts.published],
+    ["drafts", counts.drafts],
+    ["techniques", counts.techniques],
+    ["detections", counts.detections],
+    ["labs", counts.labs],
+  ];
+  const labelWidth = Math.max(...rows.map(([label]) => label.length));
+  for (const [label, value] of rows) {
+    console.log(`${bold(label.padEnd(labelWidth))}  ${value}`);
+  }
+}
+
+function help(): void {
+  console.log(`
+${bold("hello")} ${dim("— Mr. Robot × security")}
+
+${bold("Usage")}
+  hello list [filter]        List casefiles (optionally filtered)
+  hello list --json          Machine-readable casefiles
+  hello show <id>            Show techniques, write-up, and lab
+  hello show <id> --json     Machine-readable casefile
+  hello lab <id>             Lab details
+  hello lab <id> --up        Start the lab with Docker
+  hello lab <id> --down      Tear the lab down
+  hello verify               Check paths, dates, and verified flags
+  hello stats                Counts across the dataset
+  hello help                 This screen
+
+${bold("Example")}
+  hello show steel-mountain
+  hello show steel-mountain --json
+  hello lab steel-mountain --up
+`);
+}
+
+const { command, args, flags, json } = parseArgs(process.argv.slice(2));
+
+let exitCode = 0;
+switch (command) {
+  case "list":
+  case "ls":
+    list(args, json);
+    break;
+  case "show":
+    exitCode = args[0] ? show(args[0], json) : (help(), 1);
+    break;
+  case "lab":
+    exitCode = args[0] ? lab(args[0], flags) : (help(), 1);
+    break;
+  case "verify":
+    exitCode = verify();
+    break;
+  case "stats":
+    stats();
+    break;
+  case "help":
+  case "--help":
+  case "-h":
+  case undefined:
+    help();
+    break;
+  default:
+    console.error(red(`Unknown command: ${command}`));
+    help();
+    exitCode = 1;
+}
+
+process.exit(exitCode);

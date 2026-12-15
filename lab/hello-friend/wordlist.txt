@@ -1,0 +1,22 @@
+# Educational wordlist for the hello-friend walkthrough.
+# Common weak passphrases only. Use against your own network, never a real one.
+password
+password123
+12345678
+qwerty
+letmein
+coffee123
+coffee
+playdohs
+playdohsboys
+ronscoffee
+admin
+welcome
+monkey
+iloveyou
+sunshine
+dragon
+football
+princess
+111111
+trustno1

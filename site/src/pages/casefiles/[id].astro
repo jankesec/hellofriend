@@ -1,0 +1,136 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+import data from "../../../../data/episodes.json";
+
+export function getStaticPaths() {
+  return data.episodes.map((ep) => ({
+    params: { id: ep.id },
+    props: { ep },
+  }));
+}
+
+const { ep } = Astro.props;
+const entries = await getCollection("casefiles", (entry) => entry.id === ep.id);
+const entry = entries[0];
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+
+const refLabel = (r: unknown) => (typeof r === "string" ? r : (r as any).title);
+const refUrl = (r: unknown) => (typeof r === "string" ? r : (r as any).url);
+---
+
+<Base title={`${ep.title} — ${ep.subtitle}`} description={ep.summary} active="casefiles">
+  <article>
+    <header class="article-head">
+      <a href="/casefiles" class="eyebrow">← casefiles</a>
+      <h1>{ep.title}</h1>
+      <p class="sub">{ep.subtitle}</p>
+      <div class="meta">
+        <span>S{ep.season} · {ep.episode}</span>
+        <span class={`badge ${ep.status === "published" ? "live" : "draft"}`}>
+          {ep.status === "published" ? "published" : "draft"}
+        </span>
+        <span class={`badge ${ep.verified ? "live" : "draft"}`}>
+          {ep.verified ? "verified" : "unverified"}
+        </span>
+        {ep.lab && <span>lab: {ep.lab.difficulty} · {ep.lab.duration}</span>}
+      </div>
+    </header>
+
+    <div class="layout-doc">
+      <div class="prose">
+        {ep.status === "draft" && (
+          <blockquote>
+            This casefile is a draft. Plot claims are sourced, but the write-up
+            is not yet complete or fully verified.
+          </blockquote>
+        )}
+        {Content ? <Content /> : (
+          <p class="empty">No write-up for this casefile yet. The data record exists; the prose is pending.</p>
+        )}
+      </div>
+
+      <aside class="aside">
+        <div class="panel">
+          <h4>Techniques</h4>
+          <ul>
+            {ep.techniques.map((t) => (
+              <li>
+                <span class="attck pill">{t.attck}</span> {t.name}
+                <div class="path">{t.tactic}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {entry?.data.cwe?.length > 0 && (
+          <div class="panel">
+            <h4>Weaknesses</h4>
+            <ul>
+              {entry.data.cwe.map((c) => (
+                <li><span class="attck pill">{c}</span></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {ep.lab && (
+          <div class="panel">
+            <h4>Lab</h4>
+            <p class="path">{ep.lab.path}</p>
+            <p style="margin: 0.5rem 0 0;">
+              <code>{ep.lab.entry}</code>
+            </p>
+            <p class="path" style="margin-top: 0.5rem;">
+              check: {ep.lab.check}
+            </p>
+          </div>
+        )}
+
+        {ep.walkthrough && (
+          <div class="panel">
+            <h4>Walkthrough</h4>
+            <p class="path">{ep.walkthrough}</p>
+          </div>
+        )}
+
+        {ep.detections.length > 0 && (
+          <div class="panel">
+            <h4>Detection</h4>
+            <ul>
+              {ep.detections.map((d) => (
+                <li><span class="path">{d}</span></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {ep.references.length > 0 && (
+          <div class="panel">
+            <h4>Sources</h4>
+            <ul>
+              {ep.references.map((r) => (
+                <li>
+                  <a href={refUrl(r)} rel="noopener" class="path">{refLabel(r)}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {entry && (
+          <div class="panel">
+            <h4>Casefile</h4>
+            <p class="path">content/casefiles/{entry.id}.md</p>
+            <p style="margin: 0.5rem 0 0;">
+              {entry.data.verified
+                ? `verified ${entry.data.verifiedDate}`
+                : "not verified"}
+            </p>
+          </div>
+        )}
+      </aside>
+    </div>
+  </article>
+</Base>

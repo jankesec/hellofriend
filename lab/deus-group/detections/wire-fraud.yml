@@ -1,0 +1,40 @@
+title: Anomalous Wire Transfer (High Value, New Beneficiary, or Off-Hours)
+id: 6f3b9a21-4c7e-4d0a-9e2c-7b5d8f1a2c33
+status: experimental
+description: >
+  Detects payment / wire-transfer instructions that combine risk signals an
+  attacker cannot easily hide: an unusually large amount, a newly-registered
+  or unapproved beneficiary, or an off-hours / overnight timestamp. Modelled
+  on the Bangladesh Bank SWIFT heist, where fraudulent transfer requests were
+  submitted against a holiday/weekend schedule and reconciliation was delayed,
+  allowing ~$81 million to move before the fraud was noticed.
+references:
+  - https://www.justice.gov/d9/press-releases/attachments/2021/02/17/dprk_hacking_-_indictment_0_0.pdf
+  - https://attack.mitre.org/techniques/T1565/
+author: hellofriend
+date: 2026/12/03
+logsource:
+  category: application
+  product: banking
+  service: wire_transfer
+detection:
+  selection_high_value:
+    amount|gte: 10000000
+  selection_new_beneficiary:
+    new_beneficiary: 'true'
+  selection_off_hours:
+    ts|re: 'T(0[0-7]|2[0-3]):'
+  condition: selection_high_value or selection_new_beneficiary or selection_off_hours
+fields:
+  - ts
+  - origin
+  - beneficiary
+  - amount
+  - reference
+falsepositives:
+  - Pre-approved high-value corporate treasury transfers
+  - Planned weekend or holiday batch settlement
+level: high
+tags:
+  - attack.impact
+  - attack.t1565

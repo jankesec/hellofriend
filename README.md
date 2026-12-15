@@ -1,0 +1,77 @@
+# hellofriend
+
+Sourced security casefiles that turn the attacks in *Mr. Robot* into real
+techniques — a content site, a CLI, and a runnable lab, all fed from one data
+source.
+
+> Educational use only. Labs run in your own isolated environment and never
+> touch a real system.
+
+## One source, three surfaces
+
+```
+data/episodes.json  ──►  site/   (Astro static site with casefiles)
+        │
+        ├──────────►  tool/   (hello CLI: show a casefile, start a lab)
+        │
+        └──────────►  lab/    (Docker-isolated scenarios)
+```
+
+Canonical casefile prose lives in `content/casefiles/*.md` (see
+`docs/casefile-schema.md`). `data/episodes.json` is the machine-readable
+metadata mirror.
+
+## Quick start
+
+```bash
+# 1) Site
+cd site
+npm install
+npm run dev        # http://localhost:4321
+
+# 2) CLI (zero dependencies, Node 22+)
+node tool/src/cli.ts list
+node tool/src/cli.ts show steel-mountain
+node tool/src/cli.ts lab steel-mountain --up
+
+# 3) Lab (Docker required)
+cd lab/steel-mountain
+docker compose up -d --build
+docker compose exec attacker python /app/attacker/solve.py
+```
+
+## Directories
+
+| Path | Contents |
+|---|---|
+| `content/casefiles/` | Canonical casefile markdown (the submodule target for jankesec.com) |
+| `data/episodes.json` | Casefile metadata, techniques, ATT&CK mapping, lab and detection paths |
+| `site/` | Astro-based English content site |
+| `tool/` | `hello` CLI: list, show, start/stop labs |
+| `lab/` | Docker Compose scenarios, detection rules, debrief |
+| `docs/` | Editorial standards, fact-check template, schema, plan, jankesec integration |
+
+## Editorial standard
+
+Every casefile is fully sourced: plot claims cite the episode or a reputable
+secondary, technical claims cite specs/ATT&CK/CWE, and real-world incidents
+cite primary reporting. See `docs/editorial-standards.md` and
+`docs/fact-check.md`.
+
+## jankesec.com integration
+
+Casefiles publish on jankesec.com under `/casefiles/` (EN-only), consumed from
+this repo via a git submodule. See `docs/jankesec-integration.md`.
+
+## Roadmap
+
+See `docs/plan.md`.
+
+## Naming note
+
+"Mr. Robot" and "fsociety" are trademarks. This is a fan/research project that
+references the show without using its marks as its own brand.
+
+## License
+
+MIT — see `LICENSE`.

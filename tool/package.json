@@ -1,0 +1,16 @@
+{
+  "name": "hello-friend-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mr. Robot bölümlerini, tekniklerini ve lab'ları gösteren CLI.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "bin": {
+    "hello": "./src/cli.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

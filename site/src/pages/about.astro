@@ -1,0 +1,165 @@
+---
+import Base from "../layouts/Base.astro";
+import data from "../../../data/episodes.json";
+
+const published = data.episodes.filter((ep) => ep.status === "published");
+const verified = data.episodes.filter((ep) => ep.verified);
+const labCount = data.episodes.filter((ep) => ep.lab || ep.walkthrough).length;
+---
+
+<Base
+  title="About"
+  description="What hellofriend is, how every casefile is sourced and verified, and the terms it ships under."
+  active="about"
+>
+  <p class="eyebrow">// about</p>
+  <h1>hello, friend.</h1>
+  <p class="lead">
+    hellofriend turns the attacks in <em>Mr. Robot</em> into real security
+    casefiles: the scene on one side, the technique on the other, every claim
+    traceable to a source.
+  </p>
+
+  <div class="layout-doc" style="margin-top: 2.6rem;">
+    <div class="prose">
+      <h2>What this is</h2>
+      <p>
+        Every memorable hack in the show rests on something real — a weak
+        pre-shared key, an exposed building-automation register, an encryptor
+        with no recovery path. hellofriend takes one of those moments, writes
+        down what actually happened on screen, then explains the mechanism
+        underneath it and maps it to MITRE ATT&amp;CK, CWE, and the detection
+        rules a defender would actually deploy.
+      </p>
+      <p>
+        One data source feeds three surfaces: this site (the casefiles), the
+        <code>hello</code> CLI (the same records from a terminal), and the
+        <code>lab/</code> directory (isolated, runnable scenarios). Nothing is
+        duplicated by hand; the prose is canonical, the JSON is its
+        machine-readable mirror.
+      </p>
+      <p>
+        There are currently {published.length} published casefiles and {labCount}{" "}
+        labs or walkthroughs, with {verified.length} of {data.episodes.length}{" "}
+        records past fact-check. New entries ship only when they clear the
+        editorial standard below.
+      </p>
+
+      <h2>Editorial standard</h2>
+      <p>
+        The rule is simple: a claim without a source is a defect, and a defect
+        blocks publication. Every factual sentence belongs to one of three
+        classes, and each class has a required source.
+      </p>
+      <ul>
+        <li>
+          <strong>Plot claim</strong> — what happens on screen. Sourced to the
+          episode itself, or a reputable recap with a named author.
+        </li>
+        <li>
+          <strong>Technical claim</strong> — how the technology works. Sourced to
+          standards documentation, MITRE ATT&amp;CK, CWE, CVE, or a vendor
+          advisory.
+        </li>
+        <li>
+          <strong>Real-world claim</strong> — an incident or precedent. Sourced
+          to primary reporting, a regulator, or a court record.
+        </li>
+      </ul>
+      <p>
+        Sources are ranked: primary (the episode, an RFC, a vendor spec, an
+        advisory) over secondary journalism over tertiary wikis — and a wiki may
+        only be used to locate a primary source, never to assert a fact. Every
+        casefile closes with a numbered <strong>References</strong> list and a
+        <strong>Verification</strong> note recording what was checked, against
+        which sources, and when.
+      </p>
+      <p>
+        Each entry carries one publication status — <span class="badge live">published</span>
+        or <span class="badge draft">draft</span> — plus a separate
+        <strong>verified</strong> flag that records whether the claims in the
+        current revision passed fact-check, independent of whether the prose is
+        finished. Corrections are made in place, never silently: a material
+        change bumps the verification date and leaves a dated note.
+      </p>
+
+      <h2>Disclaimer</h2>
+      <blockquote>
+        Educational use only. Everything here is for authorised, isolated,
+        local study — your own machines, your own network, a lab you own.
+      </blockquote>
+      <p>
+        Casefiles describe how an attack class works so that defenders can
+        recognise and stop it. They do not provide operational instructions
+        against systems you do not own. Running any technique against a system
+        without written permission is unlawful in most jurisdictions and is not
+        what this project is for. The labs are Docker-isolated with no internet
+        egress; the walkthroughs assume you supply your own target and your own
+        authorisation.
+      </p>
+      <p>
+        <em>Mr. Robot</em> and <em>fsociety</em> are trademarks of their
+        respective owners. This is an independent fan and research project: it
+        references the show, and does not use its marks as its own brand.
+      </p>
+
+      <h2>License</h2>
+      <p>
+        The code, the casefile prose, and the lab material are released under
+        the <strong>MIT License</strong>, © 2026 Sevban Dönmez. You may use,
+        copy, modify, and redistribute them, including commercially, provided
+        the copyright notice and permission notice travel with the copy. The
+        software is provided “as is”, without warranty of any kind.
+      </p>
+
+      <h2>Corrections</h2>
+      <p>
+        Found a claim that does not hold up, a broken source, or a lab command
+        that fails on a clean machine? That is a defect, and it is the most
+        useful thing you can send. The editorial standard requires the fix to
+        land in place with a dated note, so send the source you are relying on,
+        not just the objection.
+      </p>
+    </div>
+
+    <aside class="aside">
+      <div class="panel">
+        <h4>Source &amp; docs</h4>
+        <ul>
+          <li><a href="https://jankesec.com" rel="noopener">jankesec.com ↗</a></li>
+          <li><a href="/rss.xml">RSS feed</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+          <li><a href="/casefiles/">Casefiles</a></li>
+          <li><a href="/lab/">Labs</a></li>
+        </ul>
+        <p class="path" style="margin-top: 0.8rem;">
+          In the repository: <br />
+          README.md<br />
+          docs/editorial-standards.md<br />
+          docs/fact-check.md<br />
+          docs/casefile-schema.md<br />
+          LICENSE
+        </p>
+      </div>
+
+      <div class="panel">
+        <h4>At a glance</h4>
+        <ul>
+          <li><span class="path">{data.episodes.length} records</span></li>
+          <li><span class="path">{published.length} published</span></li>
+          <li><span class="path">{verified.length} verified</span></li>
+          <li><span class="path">{labCount} labs &amp; walkthroughs</span></li>
+          <li><span class="path">updated {data.updated}</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h4>License</h4>
+        <p class="path">MIT · © 2026 Sevban Dönmez</p>
+        <p style="margin: 0.5rem 0 0;">
+          <a href="https://opensource.org/license/mit" rel="noopener">read the license ↗</a>
+        </p>
+      </div>
+    </aside>
+  </div>
+</Base>

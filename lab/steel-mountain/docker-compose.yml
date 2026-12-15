@@ -1,0 +1,27 @@
+name: steel-mountain
+
+services:
+  plc:
+    build: .
+    image: hello-friend/steel-mountain:latest
+    command: ["python", "/app/plc/server.py"]
+    networks: [ot]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 502), 2)"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    restart: unless-stopped
+
+  attacker:
+    image: hello-friend/steel-mountain:latest
+    command: ["sleep", "infinity"]
+    networks: [ot]
+    depends_on:
+      plc:
+        condition: service_healthy
+
+networks:
+  ot:
+    driver: bridge
+    internal: true
