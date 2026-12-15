@@ -9,6 +9,20 @@ const copy = {
   en: {
     lead: "Run the 409 Conflict heist right here. Enumerate Cyprus National Bank accounts and phone numbers, forge a transfer, read the owner's 2FA code from the SMS inbox, replay it, lock the owners out, and check the flag. No install, no Python — the bank ledger is simulated in your browser.",
     bar: "attacker@deus-group · interactive (simulated)",
+    briefAria: "Scenario briefing",
+    showHead: "Where it happens in the show",
+    showP1: "Season 4, episodes 9 and 10 — \"409 Conflict\" and \"410 Gone\". The Deus Group is the secret club of billionaires the show calls \"the 1% of the 1%\", sitting above E Corp and the Dark Army. Their money is in accounts at Cyprus National Bank.",
+    showP2: "Elliot and Darlene rob every member at once. Each member's phone number is tied to their bank account: a doxxing video panics the members into reaching for their phones, and a cell-tower hack plus number capture harvests the rest. Once a number is matched to an account, starting a transfer makes the bank text a 2FA code to that phone — Darlene's script grabs the codes and moves the money before anyone reacts. Episode 10 redistributes the stolen billions into every E-Coin account.",
+    labHead: "What you will do here",
+    labIntro: "You play fsociety's script step by step. Each command is the technical move behind one beat of the episode:",
+    labSteps: [
+      ["enumerate", "List the Deus Group accounts, their phone numbers, and balances (account takeover, T1078)."],
+      ["transfer deus_zhang fsociety_escrow 275000000", "Forge a payment instruction: new beneficiary, huge amount, 03:14 off-hours timestamp (T1565). The bank sends a 2FA code to the owner's phone."],
+      ["inbox", "Read the owner's SMS inbox — your interception of the 2FA channel (T1111). Copy the 6-digit code."],
+      ["confirm 482913", "Replay the intercepted code. The bank accepts it and moves the funds (CWE-294, CWE-345)."],
+      ["lock deus_zhang", "Remove the owner's access so the transfer cannot be reversed (T1531). Then run check to verify the flag."],
+    ],
+    labOutro: "In a hurry? solve runs the reference solution for all five accounts, check prints the flag, audit shows the bank's payments.log, and reset restores the ledger.",
     terminalAria: "Deus Group interactive terminal",
     outAria: "Terminal output",
     inputAria: "Simulator command",
@@ -68,6 +82,20 @@ const copy = {
   tr: {
     lead: "409 Conflict soygununu doğrudan burada çalıştır. Cyprus National Bank hesaplarını ve telefon numaralarını numaralandır, bir transfer talimatı oluştur, sahibinin 2FA kodunu SMS inbox'tan oku, tekrar oynat, sahipleri kilitle ve flag'i doğrula. Kurulum yok, Python yok — banka ledger'ı tarayıcında simüle edilir.",
     bar: "attacker@deus-group · etkileşimli (simülasyon)",
+    briefAria: "Senaryo özeti",
+    showHead: "Dizide nerede geçiyor?",
+    showP1: "4. sezon, 9. ve 10. bölüm — \"409 Conflict\" ve \"410 Gone\". Deus Group, dizinin \"yüzde 1'in yüzde 1'i\" dediği; E Corp'un ve Dark Army'nin de üstünde duran gizli milyarderler kulübü. Servetleri Cyprus National Bank hesaplarında duruyor.",
+    showP2: "Elliot ve Darlene tüm üyeleri aynı anda soymayı planlar. Her üyenin telefon numarası banka hesabına bağlıdır: fsociety'nin doxxing videosu üyeleri paniğe sokup telefonlarına sarılmalarına yol açar; bir cep telefonu kulesi hack'i ve numara yakalama gerisini toplar. Numara hesaba eşleşince transfer başlatmak, bankanın o telefona 2FA kodu göndermesini tetikler — Darlene'in script'i kodları yakalayıp transferleri herkes tepki vermeden tamamlar. 10. bölümde çalınan milyarlar her E-Coin hesabına dağıtılır.",
+    labHead: "Burada ne yapacaksın?",
+    labIntro: "fsociety'nin script'ini adım adım sen oynuyorsun. Her komut, bölümdeki bir anın arkasındaki teknik hamle:",
+    labSteps: [
+      ["enumerate", "Deus Group hesaplarını, telefon numaralarını ve bakiyelerini listele (account takeover, T1078)."],
+      ["transfer deus_zhang fsociety_escrow 275000000", "Sahte bir ödeme talimatı oluştur: yeni beneficiary, büyük tutar, 03:14 mesai dışı zaman damgası (T1565). Banka, hesap sahibinin telefonuna bir 2FA kodu gönderir."],
+      ["inbox", "Sahibin SMS inbox'ını oku — 2FA kanalını ele geçirmiş oluyorsun (T1111). 6 haneli kodu kopyala."],
+      ["confirm 482913", "Ele geçirdiğin kodu tekrar oynat. Banka kodu kabul eder ve parayı taşır (CWE-294, CWE-345)."],
+      ["lock deus_zhang", "Transfer geri alınamasın diye sahibinin erişimini kaldır (T1531). Sonra flag'i doğrulamak için check çalıştır."],
+    ],
+    labOutro: "Acelen mi var? solve beş hesap için referans çözümü çalıştırır, check flag'i yazdırır, audit bankanın payments.log kaydını gösterir, reset ledger'ı sıfırlar.",
     terminalAria: "Deus Group etkileşimli terminali",
     outAria: "Terminal çıktısı",
     inputAria: "Simülatör komutu",
@@ -149,6 +177,30 @@ const scriptStrings = {
 <a href="/lab/" class="eyebrow">← lab</a>
 <h1>Deus Group <span class="sim-h1-muted">{lang === "tr" ? "· tarayıcı lab'ı" : "· browser lab"}</span></h1>
 <p class="lead">{t.lead}</p>
+
+<section class="brief" aria-label={t.briefAria}>
+  <div class="brief-col">
+    <h2 class="brief-h">{t.showHead}</h2>
+    <p>{t.showP1}</p>
+    <p>{t.showP2}</p>
+  </div>
+  <div class="brief-col">
+    <h2 class="brief-h">{t.labHead}</h2>
+    <p>{t.labIntro}</p>
+    <ol class="brief-steps">
+      {t.labSteps.map(([cmd, desc], i) => (
+        <li>
+          <span class="brief-n">{String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <code>{cmd}</code>
+            <span>{desc}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="brief-outro">{t.labOutro}</p>
+  </div>
+</section>
 
 <div class="sim-grid">
   <section class="terminal sim-terminal" id="deus-terminal" aria-label={t.terminalAria}>
@@ -431,6 +483,92 @@ const scriptStrings = {
 </script>
 
 <style>
+  .brief {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 1rem;
+    margin-top: 1.7rem;
+  }
+
+  .brief-col {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.1rem;
+  }
+
+  .brief-h {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+
+  .brief-col p {
+    margin: 0 0 0.55rem;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  .brief-col p:last-child {
+    margin-bottom: 0;
+  }
+
+  .brief-steps {
+    list-style: none;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .brief-steps li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: 0.4rem;
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+
+  .brief-steps li > div {
+    min-width: 0;
+  }
+
+  .brief-n {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--muted);
+    padding-top: 0.14rem;
+  }
+
+  .brief-steps code {
+    display: inline-block;
+    margin-bottom: 0.18rem;
+    padding: 0.08rem 0.4rem;
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.045);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .brief-steps li span:not(.brief-n) {
+    display: block;
+  }
+
+  .brief-outro {
+    margin-top: 0.7rem !important;
+    font-size: 0.8rem !important;
+    color: var(--muted) !important;
+  }
+
   .sim-h1-muted {
     color: var(--muted);
     font-weight: 500;
@@ -774,6 +912,10 @@ const scriptStrings = {
   }
 
   @media (max-width: 860px) {
+    .brief {
+      grid-template-columns: 1fr;
+    }
+
     .sim-grid {
       grid-template-columns: 1fr;
     }

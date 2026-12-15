@@ -26,13 +26,16 @@ type LabEntry = {
   summary: string;
   difficulty: string;
   duration: string;
-  kind: "container" | "walkthrough";
+  kind: "container" | "local" | "walkthrough";
   compose: boolean;
   casefile: string | null;
   readme: string;
 };
 
 const episodes = new Map(data.episodes.map((ep) => [ep.id, ep]));
+
+// Labs with a browser simulator (EN + TR pages under /lab/<id>/ and /tr/lab/<id>/).
+const BROWSER_LABS = new Set(["steel-mountain", "deus-group"]);
 
 const labs: LabEntry[] = fs.existsSync(LAB_ROOT)
   ? fs
@@ -70,7 +73,7 @@ const labs: LabEntry[] = fs.existsSync(LAB_ROOT)
           summary,
           difficulty: declared || ep?.lab?.difficulty || "self-paced",
           duration: ep?.lab?.duration || "no time limit",
-          kind: compose ? "container" : "walkthrough",
+          kind: compose ? "container" : BROWSER_LABS.has(id) ? "local" : "walkthrough",
           compose,
           casefile: ep ? `/casefiles/${ep.id}` : null,
           readme: `lab/${id}/README.md`,
@@ -82,11 +85,11 @@ const labs: LabEntry[] = fs.existsSync(LAB_ROOT)
       )
   : [];
 
+const browserCount = labs.filter((l) => BROWSER_LABS.has(l.id)).length;
 const containerCount = labs.filter((l) => l.compose).length;
-const walkCount = labs.length - containerCount;
+const walkCount = labs.filter((l) => l.kind === "walkthrough").length;
 const firstContainer = labs.find((l) => l.compose) ?? labs[0];
 
-const startCommand = (id: string) => `hello lab ${id} --up`;
 ---
 
 <Base
@@ -132,6 +135,10 @@ OK  HR[0] = 320 (32.0 C)</span>
       <span class="label">scenarios</span>
     </div>
     <div class="stat">
+      <span class="num">{browserCount}</span>
+      <span class="label">browser labs</span>
+    </div>
+    <div class="stat">
       <span class="num">{containerCount}</span>
       <span class="label">container labs</span>
     </div>
@@ -157,21 +164,21 @@ OK  HR[0] = 320 (32.0 C)</span>
             <div class="episode-body">
               <div class="episode-title">
                 {lab.name}{" "}
-                <span class={`badge ${lab.compose ? "live" : "draft"}`}>
+                <span class={`badge ${lab.kind === "walkthrough" ? "draft" : "live"}`}>
                   {lab.kind}
                 </span>
               </div>
               <p class="episode-sub">{lab.summary}</p>
               <p class="cmd-line">
-                {lab.id === "steel-mountain" || lab.id === "deus-group" ? (
+                {BROWSER_LABS.has(lab.id) ? (
                   <span>
-                    browser lab → <code>/lab/{lab.id}/</code> ·{" "}
+                    run in browser → <code>/lab/{lab.id}/</code> ·{" "}
                     <code>/tr/lab/{lab.id}/</code>
                   </span>
                 ) : (
-                  <>
-                    <span class="dollar">$</span> <code>{startCommand(lab.id)}</code>
-                  </>
+                  <span>
+                    walkthrough → <span class="path">{lab.readme}</span>
+                  </span>
                 )}
               </p>
             </div>
@@ -186,8 +193,8 @@ OK  HR[0] = 320 (32.0 C)</span>
 
     {walkCount > 0 && (
       <p class="note">
-        Walkthrough entries ship no container: the start command reports no lab,
-        so follow the README in <code>lab/&lt;id&gt;/</code> instead.
+        Walkthrough entries ship neither a container nor a browser simulator:
+        follow the README in <code>lab/&lt;id&gt;/</code> (or its casefile) instead.
       </p>
     )}
   </section>

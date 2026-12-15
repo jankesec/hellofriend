@@ -14,6 +14,20 @@ const copy = {
     otherLangHref: "/tr/lab/steel-mountain/",
     lead: "Run the scenario right here. Discover Modbus on 502/tcp, read the HVAC controller's registers, raise the setpoint to 32.0 °C, cut the fan, and check the flag. No install, no Docker — the controller is simulated in your browser.",
     bar: "attacker@steel-mountain · interactive (simulated)",
+    briefAria: "Scenario briefing",
+    showHead: "Where it happens in the show",
+    showP1: "Season 1, episode 4 — \"eps1.4_3xpl0its.wmv\". fsociety wants the magnetic tape backups stored at Steel Mountain, E Corp's data-storage facility. Instead of attacking the servers, they go for the building's climate control.",
+    showP2: "Elliot pretexts a Steel Mountain sales associate, Bill Harper, for access inside. The team then splices a Raspberry Pi into the thermostat's network cabling, pushes it through the wall, and uses it to reach the HVAC controller and raise the temperature until the tapes fail. The show skips the protocol in between; that protocol is what you run here.",
+    labHead: "What you will do here",
+    labIntro: "You play the attacker's Modbus client step by step. Each command is one technical move behind the scene:",
+    labSteps: [
+      ["nmap plc", "Discover the controller on the OT network: port 502/tcp is open and speaks Modbus (T0846)."],
+      ["modbus read hr 0 2", "Read holding registers 0 and 1: setpoint 220 (22.0 °C, scaled ×10) and fan mode 1 (auto). Read coil 0 to see the fan relay is on."],
+      ["modbus write hr 0 320", "Write 320 to register 0 with function 0x06 — setpoint 32.0 °C (T0836). No login, no session."],
+      ["modbus write coil 0 0", "Write 0 to coil 0 with function 0x05: fan relay off, so nothing cools the room."],
+      ["check", "Read the registers back and verify the flag: setpoint 32.0 °C and fan off. Watch the room temperature climb."],
+    ],
+    labOutro: "In a hurry? solve runs the reference solution, status shows the registers and room state, and reset restarts the controller.",
     terminalAria: "Steel Mountain interactive terminal",
     outAria: "Terminal output",
     inputAria: "Simulator command",
@@ -78,6 +92,20 @@ const copy = {
     otherLangHref: "/lab/steel-mountain/",
     lead: "Senaryoyu doğrudan burada çalıştır. 502/tcp üzerinde Modbus'ı keşfet, HVAC denetleyicisinin register'larını oku, setpoint'i 32.0 °C'ye çıkar, fanı kapat ve flag'i doğrula. Kurulum yok, Docker yok — denetleyici tarayıcında simüle edilir.",
     bar: "attacker@steel-mountain · etkileşimli (simülasyon)",
+    briefAria: "Senaryo özeti",
+    showHead: "Dizide nerede geçiyor?",
+    showP1: "1. sezon, 4. bölüm — \"eps1.4_3xpl0its.wmv\". fsociety, E Corp'un veri depolama tesisi Steel Mountain'da saklanan manyetik teyp yedeklerini istiyor. Sunuculara saldırmak yerine binanın iklimlendirmesine yöneliyorlar.",
+    showP2: "Elliot, Steel Mountain satış temsilcisi Bill Harper'ı bir bahaneyle içeri erişim için ikna eder. Ekip termostatın ağ kablosuna bir Raspberry Pi ekleyip duvardan içeri iter; onunla HVAC denetleyicisine ulaşır ve sıcaklığı teypler bozulana kadar yükseltir. Dizi aradaki protokolü atlar; burada çalıştırdığın şey tam o protokol.",
+    labHead: "Burada ne yapacaksın?",
+    labIntro: "Saldırganın Modbus istemcisini adım adım sen oynuyorsun. Her komut, sahnedeki bir teknik hamle:",
+    labSteps: [
+      ["nmap plc", "OT ağındaki denetleyiciyi keşfet: 502/tcp açık ve Modbus konuşuyor (T0846)."],
+      ["modbus read hr 0 2", "Holding register 0 ve 1'i oku: setpoint 220 (×10 ölçekli, 22.0 °C) ve fan modu 1 (otomatik). Coil 0'ı okuyup fan rölesinin açık olduğunu gör."],
+      ["modbus write hr 0 320", "0x06 fonksiyonuyla register 0'a 320 yaz — setpoint 32.0 °C (T0836). Login yok, session yok."],
+      ["modbus write coil 0 0", "0x05 fonksiyonuyla coil 0'a 0 yaz: fan rölesi kapalı, yani odayı soğutan bir şey kalmadı."],
+      ["check", "Register'ları geri oku ve flag'i doğrula: setpoint 32.0 °C ve fan kapalı. Oda sıcaklığının yükselişini izle."],
+    ],
+    labOutro: "Acelen mi var? solve referans çözümü çalıştırır, status register'ları ve oda durumunu gösterir, reset denetleyiciyi yeniden başlatır.",
     terminalAria: "Steel Mountain etkileşimli terminal",
     outAria: "Terminal çıktısı",
     inputAria: "Simülatör komutu",
@@ -159,6 +187,30 @@ const scriptStrings = {
 <a href="/lab/" class="eyebrow">{t.back}</a>
 <h1>{t.h1Main} <span class="sim-h1-muted">{t.h1Muted}</span></h1>
 <p class="lead">{t.lead}</p>
+
+<section class="brief" aria-label={t.briefAria}>
+  <div class="brief-col">
+    <h2 class="brief-h">{t.showHead}</h2>
+    <p>{t.showP1}</p>
+    <p>{t.showP2}</p>
+  </div>
+  <div class="brief-col">
+    <h2 class="brief-h">{t.labHead}</h2>
+    <p>{t.labIntro}</p>
+    <ol class="brief-steps">
+      {t.labSteps.map(([cmd, desc], i) => (
+        <li>
+          <span class="brief-n">{String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <code>{cmd}</code>
+            <span>{desc}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="brief-outro">{t.labOutro}</p>
+  </div>
+</section>
 
 <div class="sim-grid">
   <section class="terminal sim-terminal" id="sim-terminal" aria-label={t.terminalAria}>
@@ -462,6 +514,92 @@ Container steel-mountain-attacker-1  Started</span>
 </script>
 
 <style>
+  .brief {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 1rem;
+    margin-top: 1.7rem;
+  }
+
+  .brief-col {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.1rem;
+  }
+
+  .brief-h {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+
+  .brief-col p {
+    margin: 0 0 0.55rem;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  .brief-col p:last-child {
+    margin-bottom: 0;
+  }
+
+  .brief-steps {
+    list-style: none;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .brief-steps li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: 0.4rem;
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+
+  .brief-steps li > div {
+    min-width: 0;
+  }
+
+  .brief-n {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--muted);
+    padding-top: 0.14rem;
+  }
+
+  .brief-steps code {
+    display: inline-block;
+    margin-bottom: 0.18rem;
+    padding: 0.08rem 0.4rem;
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.045);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .brief-steps li span:not(.brief-n) {
+    display: block;
+  }
+
+  .brief-outro {
+    margin-top: 0.7rem !important;
+    font-size: 0.8rem !important;
+    color: var(--muted) !important;
+  }
+
   .sim-h1-muted {
     color: var(--muted);
     font-weight: 500;
@@ -796,6 +934,10 @@ Container steel-mountain-attacker-1  Started</span>
   }
 
   @media (max-width: 860px) {
+    .brief {
+      grid-template-columns: 1fr;
+    }
+
     .sim-grid {
       grid-template-columns: 1fr;
     }
