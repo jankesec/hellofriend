@@ -3,11 +3,37 @@ import Base from "../layouts/Base.astro";
 import data from "../../../data/episodes.json";
 
 const episodes = data.episodes;
-const featured = episodes.filter((ep) => ep.lab);
 const techCount = episodes.reduce((n, e) => n + e.techniques.length, 0);
-const labCount = episodes.filter((e) => e.lab).length;
-const walkCount = episodes.filter((e) => e.walkthrough).length;
+const browserLabCount = episodes.filter((e) => e.lab).length;
 const detCount = episodes.reduce((n, e) => n + e.detections.length, 0);
+
+const browserLabs = [
+  {
+    id: "steel-mountain",
+    name: "Steel Mountain",
+    theme: "Modbus HVAC: 502/tcp discovery and a setpoint write on the building controller.",
+  },
+  {
+    id: "deus-group",
+    name: "Deus Group",
+    theme: "2FA wire fraud: forge a transfer, intercept the SMS code, replay it and lock the owners out.",
+  },
+  {
+    id: "hello-friend",
+    name: "hello, friend",
+    theme: "WPA2 handshake: scan Playdohs Boys, capture the 4-way handshake and crack a weak passphrase.",
+  },
+  {
+    id: "zer0-day",
+    name: "5/9 wiper",
+    theme: "Wiper key destruction: encrypt scratch records, then destroy the key so recovery is impossible.",
+  },
+  {
+    id: "femtocell",
+    name: "Femtocell",
+    theme: "Rogue base station: passive GSM900 scan, inspect a tower and flag the IMSI catcher.",
+  },
+];
 ---
 
 <Base title="hellofriend">
@@ -17,12 +43,15 @@ const detCount = episodes.reduce((n, e) => n + e.detections.length, 0);
       hello, <span class="glitch" data-text="friend.">friend.</span>
     </h1>
     <p class="lead">
-      Every hack in the show becomes a sourced casefile, a write-up, an ATT&CK
-      mapping, and a runnable lab. Fiction on one side, reality on the other.
+      Every hack in the show becomes a sourced casefile, an ATT&CK mapping, a
+      detection rule, and an in-browser lab. Five casefiles, {techCount}{" "}
+      techniques, and {browserLabCount} browser labs in English and Turkish.
     </p>
     <div class="actions">
       <a class="btn primary" href="/casefiles">read the casefiles →</a>
       <a class="btn" href="/lab/steel-mountain/">run the lab in your browser →</a>
+      <a class="btn" href="/lab/">all 5 labs →</a>
+      <a class="btn" href="/tr/lab/">Türkçe lab'lar →</a>
     </div>
 
     <div class="stats" aria-label="project stats">
@@ -35,8 +64,8 @@ const detCount = episodes.reduce((n, e) => n + e.detections.length, 0);
         <span class="label">techniques</span>
       </div>
       <div class="stat">
-        <span class="num">{labCount + walkCount}</span>
-        <span class="label">labs &amp; walkthroughs</span>
+        <span class="num">{browserLabCount}</span>
+        <span class="label">browser labs, EN + TR</span>
       </div>
       <div class="stat">
         <span class="num">{detCount}</span>
@@ -55,8 +84,8 @@ T0846  Remote system discovery (502/tcp)
 
 lab  lab/steel-mountain  intermediate · 45 min</span>
 
-<span class="cmd">$</span> hello lab steel-mountain --up
-<span class="out">lab ready. enter: docker compose exec attacker bash</span></pre>
+<span class="cmd">$</span> hello lab steel-mountain --json
+<span class="out">&#123;"id": "steel-mountain", "difficulty": "intermediate", "duration": "45 min"&#125;</span></pre>
     </div>
   </section>
 
@@ -68,17 +97,17 @@ lab  lab/steel-mountain  intermediate · 45 min</span>
       <div class="card">
         <span class="kicker">01 / write-up</span>
         <h3>Casefiles</h3>
-        <p>The scene vs. the reality: which technique, which protocol, which detection, fully sourced.</p>
+        <p>Five sourced write-ups: the scene vs. the reality, which technique, which protocol, which CWE and which detection.</p>
       </div>
       <div class="card">
         <span class="kicker">02 / tool</span>
         <h3>hello CLI</h3>
-        <p>Show a casefile's ATT&CK mapping and lab commands from the terminal. Zero dependencies.</p>
+        <p>Show a casefile's ATT&amp;CK mapping and lab commands from the terminal. <code>--json</code> for lab and debrief output, <code>verify</code> to check the records. Zero dependencies.</p>
       </div>
       <div class="card">
         <span class="kicker">03 / lab</span>
-        <h3>Isolated scenarios</h3>
-        <p>Docker Compose targets on an internal network. No internet egress.</p>
+        <h3>Browser labs</h3>
+        <p>Every casefile has an in-browser simulator in English and Turkish. Two also ship local runners: Docker for Steel Mountain, Python for Deus Group.</p>
       </div>
     </div>
   </section>
@@ -86,25 +115,39 @@ lab  lab/steel-mountain  intermediate · 45 min</span>
   <section class="section" id="lab">
     <div class="section-head">
       <h2>Lab</h2>
-      <a href="/casefiles/steel-mountain">steel-mountain →</a>
+      <a href="/lab/">all labs →</a>
     </div>
     <p class="lead">
-      The first scenario is a building-automation network: write the climate
-      setpoint over Modbus TCP. Run it right here in your browser, no install,
-      no Docker.
+      All five casefiles have an in-browser simulator (EN + TR) that needs no
+      install and no Docker: pick a lab below and run the scenario from the show.
+      Steel Mountain and Deus Group also ship local runners (Docker and Python)
+      with the same checks.
     </p>
     <div class="actions">
       <a class="btn primary" href="/lab/steel-mountain/">run Steel Mountain in your browser →</a>
+      <a class="btn" href="/lab/">all 5 labs →</a>
+      <a class="btn" href="/tr/lab/">Türkçe lab'lar →</a>
     </div>
     <div class="terminal" style="margin-top: 1.4rem;">
       <div class="terminal-bar">steel-mountain / browser lab</div>
-      <pre><span class="cmd">$</span> modbus write hr 0 320
+      <pre><span class="cmd">$</span> modbus read hr 0 2
+<span class="out">HR[0] = 220 (22.0 C)   HR[1] = 1 (fan mode: auto)</span>
+<span class="cmd">$</span> modbus write hr 0 320
 <span class="out">TX  0002 0000 0006 01 06 00 00 01 40
 OK  HR[0] = 320 (32.0 C)</span>
 <span class="cmd">$</span> modbus write coil 0 0
 <span class="out">OK  COIL[0] = 0 (fan relay: off)</span>
 <span class="cmd">$</span> check
 <span class="out">[+] FSOCIETY&#123;setpoint_32_fan_off&#125;</span></pre>
+    </div>
+    <div class="grid three" aria-label="Browser labs">
+      {browserLabs.map((lab, i) => (
+        <a class="card" href={`/lab/${lab.id}/`}>
+          <span class="kicker">{String(i + 1).padStart(2, "0")} / browser lab</span>
+          <h3>{lab.name}</h3>
+          <p>{lab.theme}</p>
+        </a>
+      ))}
     </div>
     <p class="note"><a href="/lab/">all labs &amp; walkthroughs →</a></p>
   </section>

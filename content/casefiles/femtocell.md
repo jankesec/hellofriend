@@ -100,9 +100,12 @@ network you are authorized to observe:
    Wi-Fi from across the street [3][4].
 
 ```bash
-cd lab/femtocell
-# passive capture + analysis only, see README.md for the full walkthrough
+# passive receive only: never transmit on licensed cellular spectrum
+grgsm_scanner -b GSM900          # find a GSM downlink carrier
+grgsm_livemon -f 939.4M -g 40    # decode System Information fields
 ```
+
+No SDR hardware? Path B in `lab/femtocell/README.md` ships an annotated legitimate vs rogue cell sample to read the four tells without a radio.
 
 ## Detection
 

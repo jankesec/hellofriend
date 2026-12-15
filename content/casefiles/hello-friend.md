@@ -40,19 +40,22 @@ turns access into action.
 
 ## Attack chain
 
-A documented walkthrough, no containers required, lives in
-`lab/hello-friend/README.md`. The steps:
+The walkthrough is manual on purpose: no containers and no radio simulation. Its files live in `lab/hello-friend/` (README, a 22-line wordlist, and a Sigma rule), and every command below targets your own network.
 
-1. **OSINT (T1593)**, identify the network and its owner. In the episode the
-   SSID is enough of a handle to tie the network to the shop and its operator.
-2. **Capture**, capture the WPA2 four-way handshake. The walkthrough uses a
-   provided capture so nothing is transmitted.
-3. **Crack (CWE-521)**, run an offline dictionary attack against the
-   passphrase with `aircrack-ng` [6].
-4. **Pivot**, with network access, enumerate devices and reach the target's
-   data.
-5. **Pretext (T1656)**, use the gathered context to get closer, as Elliot does
-   when he confronts Ron face to face.
+1. **OSINT (T1593):** identify the network and its owner from what is public. In the episode the SSID "Playdohs Boys" is enough to tie the network to the shop and its operator.
+2. **Capture:** record the WPA2 four-way handshake from your own access point.
+3. **Crack (CWE-521):** run an offline dictionary attack against the passphrase with `aircrack-ng` [6].
+4. **Pivot:** with network access, enumerate devices and reach the target's data.
+5. **Pretext (T1656):** use the gathered context to get closer, as Elliot does when he confronts Ron face to face.
+
+```bash
+sudo airmon-ng start wlan0                # monitor mode
+sudo airodump-ng wlan0mon                 # find your own SSID and BSSID
+sudo aireplay-ng -0 5 -a <BSSID> wlan0mon # force a re-handshake (own AP only)
+aircrack-ng -w wordlist.txt capture-01.cap
+```
+
+A passphrase from the lab wordlist falls in seconds; a long random one does not. WPS PINs are a separate bypass, so disable WPS on networks that still expose it. The Mr. Robot Hacking Techniques series covers the key derivation, the handshake capture and the defense in more depth.
 
 ## Detection
 

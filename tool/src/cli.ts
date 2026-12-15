@@ -331,7 +331,7 @@ function parseFrontmatter(path: string): {
   return { verified, verifiedDate, attack };
 }
 
-function verify(): number {
+function verify(json = false): number {
   const results = verifyEpisodes(db.episodes, {
     exists: (path) => existsSync(join(ROOT, path)),
   });
@@ -369,6 +369,17 @@ function verify(): number {
   const idWidth = idColumnWidth(db.episodes);
   const failures = results.filter((result) => !result.ok);
 
+  if (json) {
+    printJson(
+      results.map((result) => ({
+        id: result.id,
+        ok: result.ok,
+        checks: result.checks,
+      })),
+    );
+    return failures.length > 0 ? 1 : 0;
+  }
+
   console.log(bold("ID".padEnd(idWidth)) + "  RESULT  CHECKS");
   for (const result of results) {
     const checks = `${result.checks.length} checked`;
@@ -404,6 +415,29 @@ function stats(): void {
   }
 }
 
+function listLabs(json: boolean): void {
+  const rows = db.episodes
+    .filter((ep) => ep.lab !== null)
+    .map((ep) => labRecord(ep));
+
+  if (json) {
+    printJson(rows);
+    return;
+  }
+
+  const idWidth = Math.max(...rows.map((row) => row.id.length), 2);
+  console.log(
+    bold("ID".padEnd(idWidth)) + "  KIND         DIFFICULTY   DURATION   PATH",
+  );
+  for (const row of rows) {
+    const lab = row.lab!;
+    console.log(
+      `${row.id.padEnd(idWidth)}  ${lab.kind.padEnd(11)}  ${lab.difficulty.padEnd(11)}  ${lab.duration.padEnd(9)}  ${lab.path}`,
+    );
+  }
+  console.log(dim(`\n${rows.length} labs · browser simulators: /lab/<id>/ and /tr/lab/<id>/`));
+}
+
 function help(): void {
   console.log(`
 ${bold("hello")} ${dim(", Mr. Robot × security")}
@@ -418,9 +452,12 @@ ${bold("Usage")}
   hello lab <id> --check     Run the lab's success check
   hello lab <id> --reset     Reset a local lab (when declared)
   hello lab <id> --down      Tear a Docker lab down
+  hello labs                 List every lab (also: hello lab --list)
+  hello labs --json          Machine-readable lab list
   hello lab <id> --json      Machine-readable lab record
   hello lab <id> --check --json  Machine-readable check result (debrief)
   hello verify               Check paths, dates, ATT&CK ids, and casefile sync
+  hello verify --json        Machine-readable verification report
   hello stats                Counts across the dataset
   hello help                 This screen
 
@@ -443,10 +480,17 @@ switch (command) {
     exitCode = args[0] ? show(args[0], json) : (help(), 1);
     break;
   case "lab":
-    exitCode = args[0] ? lab(args[0], flags, json) : (help(), 1);
+    exitCode = args[0]
+      ? lab(args[0], flags, json)
+      : flags.includes("--list")
+        ? (listLabs(json), 0)
+        : (help(), 1);
+    break;
+  case "labs":
+    listLabs(json);
     break;
   case "verify":
-    exitCode = verify();
+    exitCode = verify(json);
     break;
   case "stats":
     stats();

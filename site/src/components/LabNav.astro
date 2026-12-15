@@ -1,0 +1,129 @@
+---
+interface Props {
+  current: string;
+  lang?: "en" | "tr";
+}
+
+const { current, lang = "en" } = Astro.props;
+
+const labs = [
+  { id: "steel-mountain", name: "Steel Mountain" },
+  { id: "deus-group", name: "Deus Group" },
+  { id: "hello-friend", name: "hello, friend" },
+  { id: "zer0-day", name: "5/9 wiper" },
+  { id: "femtocell", name: "Femtocell" },
+];
+
+const copy = {
+  en: {
+    aria: "Lab navigation",
+    prev: "← previous",
+    next: "next →",
+    all: "all labs →",
+  },
+  tr: {
+    aria: "Lab gezinmesi",
+    prev: "← önceki",
+    next: "sonraki →",
+    all: "tüm lab'lar →",
+  },
+};
+
+const t = copy[lang];
+const base = lang === "tr" ? "/tr/lab" : "/lab";
+const idx = labs.findIndex((lab) => lab.id === current);
+const prev = idx >= 0 ? labs[(idx - 1 + labs.length) % labs.length] : null;
+const next = idx >= 0 ? labs[(idx + 1) % labs.length] : null;
+---
+
+<nav class="lab-nav" aria-label={t.aria}>
+  <div class="lab-nav-side">
+    {prev && (
+      <a class="lab-nav-link" href={`${base}/${prev.id}/`} rel="prev">
+        <span class="lab-nav-dir">{t.prev}</span>
+        <span class="lab-nav-name">{prev.name}</span>
+      </a>
+    )}
+  </div>
+  <a class="lab-nav-all" href={`${base}/`}>{t.all}</a>
+  <div class="lab-nav-side lab-nav-next">
+    {next && (
+      <a class="lab-nav-link" href={`${base}/${next.id}/`} rel="next">
+        <span class="lab-nav-dir">{t.next}</span>
+        <span class="lab-nav-name">{next.name}</span>
+      </a>
+    )}
+  </div>
+</nav>
+
+<style>
+  .lab-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line-2);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .lab-nav-side {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lab-nav-next {
+    display: flex;
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .lab-nav-link {
+    display: grid;
+    gap: 0.15rem;
+    color: var(--text);
+  }
+
+  .lab-nav-link:hover {
+    text-decoration: none;
+  }
+
+  .lab-nav-dir {
+    color: var(--muted);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .lab-nav-name {
+    color: var(--text-2);
+  }
+
+  .lab-nav-link:hover .lab-nav-name {
+    color: var(--text);
+  }
+
+  .lab-nav-all {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .lab-nav-all:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  @media (max-width: 640px) {
+    .lab-nav {
+      flex-wrap: wrap;
+    }
+
+    .lab-nav-all {
+      order: 3;
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style>

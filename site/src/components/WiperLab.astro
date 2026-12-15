@@ -176,7 +176,7 @@ const scriptStrings = {
   <a href="/tr/lab/zer0-day/" aria-current={lang === "tr" ? "true" : undefined}>TR</a>
 </div>
 
-<a href="/lab/" class="eyebrow">← lab</a>
+<a href={lang === "tr" ? "/tr/lab/" : "/lab/"} class="eyebrow">← lab</a>
 <h1>5/9 wiper <span class="sim-h1-muted">{lang === "tr" ? "· tarayıcı lab'ı" : "· browser lab"}</span></h1>
 <p class="lead">{t.lead}</p>
 

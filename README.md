@@ -24,7 +24,7 @@ metadata mirror.
 ## Quick start
 
 ```bash
-# 1) Site, all five browser labs are under /lab/<id>/ (TR: /tr/lab/<id>/)
+# 1) Site: browser labs under /lab/<id>/ (TR: /tr/lab/<id>/), see docs/browser-labs.md
 cd site
 npm install
 npm run dev        # http://localhost:4321

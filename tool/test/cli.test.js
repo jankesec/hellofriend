@@ -293,4 +293,17 @@ test("CLI --json output parses into the documented shape", () => {
   const guide = JSON.parse(call("lab", "femtocell", "--json"));
   assert.equal(guide.lab.kind, "walkthrough");
   assert.equal(guide.walkthrough, "lab/femtocell/README.md");
+
+  const labs = JSON.parse(call("labs", "--json"));
+  assert.equal(labs.length, 5);
+  assert.deepEqual(
+    labs.map((row) => row.id).sort(),
+    ["deus-group", "femtocell", "hello-friend", "steel-mountain", "zer0-day"],
+  );
+  const labsViaFlag = JSON.parse(call("lab", "--list", "--json"));
+  assert.equal(labsViaFlag.length, 5);
+
+  const report = JSON.parse(call("verify", "--json"));
+  assert.equal(report.length, 5);
+  assert.ok(report.every((row) => row.ok === true && Array.isArray(row.checks)));
 });

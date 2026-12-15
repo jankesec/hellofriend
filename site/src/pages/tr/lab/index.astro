@@ -1,0 +1,193 @@
+---
+import Base from "../../../layouts/Base.astro";
+import data from "../../../../../data/episodes.json";
+
+const episodes = new Map(data.episodes.map((ep) => [ep.id, ep]));
+
+const labs = [
+  {
+    id: "steel-mountain",
+    name: "Steel Mountain",
+    description:
+      "1. sezon 4. bölümdeki Steel Mountain HVAC sahnesi: 502/tcp'de Modbus denetleyicisini bul, setpoint'i 32.0 °C'ye çıkar, fanı kapat ve flag'i al.",
+  },
+  {
+    id: "deus-group",
+    name: "Deus Group",
+    description:
+      "4. sezon 409 Conflict soygunu: Cyprus National Bank hesaplarını numaralandır, transfer talimatı oluştur, SMS'teki 2FA kodunu yakala, sahipleri kilitle ve flag'i al.",
+  },
+  {
+    id: "hello-friend",
+    name: "hello, friend",
+    description:
+      "1. sezon 1. bölümdeki Playdohs Boys Wi-Fi ağı: ağı tara, WPA2 4-way handshake'i yakala, zayıf passphrase'i offline kır ve flag'i al.",
+  },
+  {
+    id: "zer0-day",
+    name: "5/9 wiper",
+    description:
+      "1. sezon finali 5/9 wiper'ı: scratch kayıtları şifrele, kurtarmayı dene, anahtarı yok et ve verinin kurtarılamaz olduğunu doğrula.",
+  },
+  {
+    id: "femtocell",
+    name: "Femtocell",
+    description:
+      "2. sezon rogue femtocell sahnesi: GSM900 hücrelerini pasif tara, meşru kule ile rogue base station'ı karşılaştır, IMSI catcher'ı flag'le ve flag'i al.",
+  },
+].map((lab) => {
+  const ep = episodes.get(lab.id);
+  return {
+    ...lab,
+    difficulty: ep?.lab?.difficulty ?? "self-paced",
+    duration: ep?.lab?.duration ?? "no time limit",
+  };
+});
+
+const scenarioCount = labs.length;
+const browserCount = 5;
+const containerCount = 1;
+const walkthroughCount = 4;
+---
+
+<Base
+  title="Lab"
+  description="Tarayıcıda çalışan izole güvenlik lab'ları ve belgelenmiş walkthrough'lar: kurulum yok, Docker yok."
+  active="lab"
+  lang="tr"
+>
+  <div class="lang-switch" aria-label="Dil">
+    <a href="/lab/">EN</a>
+    <span>·</span>
+    <a href="/tr/lab/" aria-current="page">TR</a>
+  </div>
+
+  <p class="eyebrow">// lab</p>
+  <h1>Lab</h1>
+  <p class="lead">
+    Beş vaka dosyasının her birinin artık kurulum ve Docker gerektirmeyen bir
+    tarayıcı simülatörü var (EN + TR): aşağıdan bir lab seç ve dizideki senaryoyu
+    doğrudan tarayıcında çalıştır. İki lab ayrıca aynı kontrollerle yerel bir
+    runner sunar (bir Docker container'ı veya bir Python ledger'ı).
+  </p>
+
+  <div class="actions">
+    <a class="btn primary" href="/tr/lab/steel-mountain/">
+      Steel Mountain, buradan başla →
+    </a>
+    <a class="btn" href="/tr/lab/deus-group/">Deus Group</a>
+    <a class="btn" href="/tr/lab/hello-friend/">hello, friend</a>
+    <a class="btn" href="/tr/lab/zer0-day/">5/9 wiper</a>
+    <a class="btn" href="/tr/lab/femtocell/">Femtocell</a>
+    <a class="btn" href="/lab/">← English lab</a>
+  </div>
+
+  <div class="terminal" aria-label="Lab CLI örneği">
+    <div class="terminal-bar">steel-mountain / tarayıcı lab'ı</div>
+    <pre><span class="cmd">$</span> modbus read hr 0 2
+<span class="out">HR[0] = 220 (22.0 C)   HR[1] = 1 (fan mode: auto)</span>
+
+<span class="cmd">$</span> modbus write hr 0 320
+<span class="out">TX  0002 0000 0006 01 06 00 00 01 40
+OK  HR[0] = 320 (32.0 C)</span>
+
+<span class="cmd">$</span> check
+<span class="out">[+] FSOCIETY&#123;setpoint_32_fan_off&#125;</span></pre>
+  </div>
+
+  <div class="stats" aria-label="lab istatistikleri">
+    <div class="stat">
+      <span class="num">{scenarioCount}</span>
+      <span class="label">senaryo</span>
+    </div>
+    <div class="stat">
+      <span class="num">{browserCount}</span>
+      <span class="label">tarayıcı lab'ı</span>
+    </div>
+    <div class="stat">
+      <span class="num">{containerCount}</span>
+      <span class="label">container lab'ı</span>
+    </div>
+    <div class="stat">
+      <span class="num">{walkthroughCount}</span>
+      <span class="label">walkthrough lab'ı</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Tüm lab'lar</h2>
+      <a href="/lab/">English lab page →</a>
+    </div>
+
+    <div class="episode-list">
+      {labs.map((lab, i) => (
+        <a class="episode-row" href={`/tr/lab/${lab.id}/`}>
+          <span class="idx">{String(i + 1).padStart(2, "0")}</span>
+          <div class="episode-body">
+            <div class="episode-title">
+              {lab.name} <span class="badge live">tarayıcı lab'ı</span>
+            </div>
+            <p class="episode-sub">{lab.description}</p>
+            <p class="cmd-line">
+              <span>tarayıcı lab'ı → <code>/tr/lab/{lab.id}/</code></span>
+            </p>
+          </div>
+          <div class="episode-meta">
+            {lab.difficulty} · {lab.duration}<br />
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Temel kurallar</h2>
+    </div>
+    <div class="grid three">
+      <div class="card">
+        <span class="kicker">01 / izolasyon</span>
+        <h3>Yalnızca kendi ortamın</h3>
+        <p>Lab'lar yereldir ve kendi içinde kapalıdır. Sahibi olmadığın veya yönetmediğin bir sisteme karşı asla çalıştırma.</p>
+      </div>
+      <div class="card">
+        <span class="kicker">02 / dışarı çıkış yok</span>
+        <h3>Varsayılan olarak kapalı</h3>
+        <p>Container lab'ı bir Docker internal network'ünde durur. İnternete ulaşan bir şey yoktur. Tarayıcı lab'ları da tamamen tarayıcının içinde simüle edilir.</p>
+      </div>
+      <div class="card">
+        <span class="kicker">03 / doğrula</span>
+        <h3>Çalıştığını kanıtla</h3>
+        <p>Her senaryo flag'i yazdıran bir check komutu içerir. Walkthrough'lar okunacak bir detection kuralıyla biter.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lang-switch {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .lang-switch a {
+    color: var(--muted);
+    border-bottom: 1px solid transparent;
+  }
+
+  .lang-switch a[aria-current="page"] {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+
+  .lang-switch a:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+</style>

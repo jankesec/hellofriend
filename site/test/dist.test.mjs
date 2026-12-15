@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
 const built = existsSync(join(DIST, "index.html"));
-const opts = { skip: built ? false : "dist/ not built yet — run npm run build first" };
+const opts = { skip: built ? false : "dist/ not built yet, run npm run build first" };
 
 const LABS = ["steel-mountain", "deus-group", "hello-friend", "zer0-day", "femtocell"];
 const read = (rel) => readFileSync(join(DIST, rel), "utf8");
@@ -59,6 +59,32 @@ test("lab index links every browser lab in both languages", opts, () => {
   for (const id of LABS) {
     assert.ok(index.includes(`/lab/${id}/`), `lab index missing EN link for ${id}`);
     assert.ok(index.includes(`/tr/lab/${id}/`), `lab index missing TR link for ${id}`);
+  }
+});
+
+test("/tr/lab/ exists with lang=tr and links every TR lab", opts, () => {
+  const index = page("/tr/lab/");
+  assert.ok(index.includes('<html lang="tr"'), "TR lab index lang missing");
+  for (const id of LABS) {
+    assert.ok(index.includes(`/tr/lab/${id}/`), `TR lab index missing link for ${id}`);
+  }
+  assert.ok(index.includes('href="/lab/"'), "TR lab index missing link back to EN lab");
+});
+
+test("every lab page includes LabNav links to the other labs and all labs", opts, () => {
+  for (let i = 0; i < LABS.length; i++) {
+    const id = LABS[i];
+    const prev = LABS[(i - 1 + LABS.length) % LABS.length];
+    const next = LABS[(i + 1) % LABS.length];
+    for (const [lang, base] of [["en", "/lab/"], ["tr", "/tr/lab/"]]) {
+      const route = lang === "en" ? `/lab/${id}/` : `/tr/lab/${id}/`;
+      const html = page(route);
+      const nav = /<nav[^>]*class="lab-nav"[^>]*>[\s\S]*?<\/nav>/.exec(html);
+      assert.ok(nav, `${route} missing LabNav`);
+      assert.ok(nav[0].includes(`href="${base}"`), `${route} LabNav missing all labs link`);
+      assert.ok(nav[0].includes(`href="${base}${prev}/"`), `${route} LabNav missing link to ${prev}`);
+      assert.ok(nav[0].includes(`href="${base}${next}/"`), `${route} LabNav missing link to ${next}`);
+    }
   }
 });
 

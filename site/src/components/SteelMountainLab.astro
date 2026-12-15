@@ -184,7 +184,7 @@ const scriptStrings = {
   <a href="/tr/lab/steel-mountain/" aria-current={lang === "tr" ? "true" : undefined}>TR</a>
 </div>
 
-<a href="/lab/" class="eyebrow">{t.back}</a>
+<a href={lang === "tr" ? "/tr/lab/" : "/lab/"} class="eyebrow">{t.back}</a>
 <h1>{t.h1Main} <span class="sim-h1-muted">{t.h1Muted}</span></h1>
 <p class="lead">{t.lead}</p>
 

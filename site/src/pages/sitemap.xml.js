@@ -22,6 +22,7 @@ export async function GET(context) {
       priority: "0.8",
     })),
     { path: "/lab/", priority: "0.7" },
+    { path: "/tr/lab/", priority: "0.6" },
     { path: "/lab/steel-mountain/", priority: "0.8" },
     { path: "/tr/lab/steel-mountain/", priority: "0.6" },
     { path: "/lab/deus-group/", priority: "0.8" },

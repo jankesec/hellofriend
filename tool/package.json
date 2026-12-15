@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "hello — show Mr. Robot casefiles, techniques, and labs from one place.",
+  "description": "hello: show Mr. Robot casefiles, techniques, and labs from one place.",
   "scripts": {
     "test": "node --test",
     "verify": "node src/cli.ts verify"

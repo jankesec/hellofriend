@@ -4,7 +4,9 @@ import data from "../../../data/episodes.json";
 
 const published = data.episodes.filter((ep) => ep.status === "published");
 const verified = data.episodes.filter((ep) => ep.verified);
-const labCount = data.episodes.filter((ep) => ep.lab || ep.walkthrough).length;
+const techCount = data.episodes.reduce((n, ep) => n + ep.techniques.length, 0);
+const detCount = data.episodes.reduce((n, ep) => n + ep.detections.length, 0);
+const browserLabCount = data.episodes.filter((ep) => ep.lab).length;
 ---
 
 <Base
@@ -33,16 +35,24 @@ const labCount = data.episodes.filter((ep) => ep.lab || ep.walkthrough).length;
       </p>
       <p>
         One data source feeds three surfaces: this site (the casefiles), the
-        <code>hello</code> CLI (the same records from a terminal), and the
-        <code>lab/</code> directory (isolated, runnable scenarios). Nothing is
-        duplicated by hand; the prose is canonical, the JSON is its
+        <code>hello</code> CLI (the same records from a terminal, with
+        <code>--json</code> output for lab and debrief plus a <code>verify</code>
+        check), and the <code>lab/</code> directory (isolated scenarios).
+        Nothing is duplicated by hand; the prose is canonical, the JSON is its
         machine-readable mirror.
       </p>
       <p>
-        There are currently {published.length} published casefiles and {labCount}{" "}
-        labs or walkthroughs, with {verified.length} of {data.episodes.length}{" "}
-        records past fact-check. New entries ship only when they clear the
-        editorial standard below.
+        There are currently {published.length} published casefiles with{" "}
+        {techCount} ATT&amp;CK techniques and {detCount} detection rules, and{" "}
+        {verified.length} of {data.episodes.length} records are past fact-check.
+        Every casefile has an in-browser simulator in English and Turkish at{" "}
+        <code>/lab/&lt;id&gt;/</code> and <code>/tr/lab/&lt;id&gt;/</code>, no
+        install and no Docker required. Two labs also ship local runners:
+        Steel Mountain runs as a Docker Compose container lab on an internal
+        network with no egress, and Deus Group runs locally as a Python ledger.
+        The walkthroughs and local runners reuse the same checks as the browser
+        simulators. New entries ship only when they clear the editorial standard
+        below.
       </p>
 
       <h2>Editorial standard</h2>
@@ -93,8 +103,11 @@ const labCount = data.episodes.filter((ep) => ep.lab || ep.walkthrough).length;
         recognise and stop it. They do not provide operational instructions
         against systems you do not own. Running any technique against a system
         without written permission is unlawful in most jurisdictions and is not
-        what this project is for. The labs are Docker-isolated with no internet
-        egress; the walkthroughs assume you supply your own target and your own
+        what this project is for. The browser labs simulate the target inside
+        your browser with no install and no network access. The local runners
+        stay isolated: Steel Mountain's containers sit on a Docker internal
+        network with no egress, and Deus Group runs against local ledger files.
+        The walkthroughs assume you supply your own target and your own
         authorisation.
       </p>
       <p>
@@ -131,6 +144,7 @@ const labCount = data.episodes.filter((ep) => ep.lab || ep.walkthrough).length;
           <li><a href="/sitemap.xml">Sitemap</a></li>
           <li><a href="/casefiles/">Casefiles</a></li>
           <li><a href="/lab/">Labs</a></li>
+          <li><a href="/tr/lab/">Lab'lar (Türkçe)</a></li>
         </ul>
         <p class="path" style="margin-top: 0.8rem;">
           In the repository: <br />
@@ -148,7 +162,10 @@ const labCount = data.episodes.filter((ep) => ep.lab || ep.walkthrough).length;
           <li><span class="path">{data.episodes.length} records</span></li>
           <li><span class="path">{published.length} published</span></li>
           <li><span class="path">{verified.length} verified</span></li>
-          <li><span class="path">{labCount} labs &amp; walkthroughs</span></li>
+          <li><span class="path">{browserLabCount} browser labs (EN + TR)</span></li>
+          <li><span class="path">2 local runners (Docker + Python)</span></li>
+          <li><span class="path">{techCount} ATT&amp;CK techniques</span></li>
+          <li><span class="path">{detCount} detection rules</span></li>
           <li><span class="path">updated {data.updated}</span></li>
         </ul>
       </div>
