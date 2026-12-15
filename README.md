@@ -29,16 +29,28 @@ cd site
 npm install
 npm run dev        # http://localhost:4321
 
-# 2) CLI (zero dependencies, Node 22+)
+# 2) CLI (zero dependencies, Node 22+; or `npm link` in tool/ for `hello`)
 node tool/src/cli.ts list
 node tool/src/cli.ts show steel-mountain
-node tool/src/cli.ts lab steel-mountain --up
+node tool/src/cli.ts lab deus-group --up        # local lab, no Docker
+node tool/src/cli.ts lab deus-group --check     # prints the flag, then --reset
+node tool/src/cli.ts lab steel-mountain --up    # Docker lab
 
-# 3) Lab (Docker required)
+# 3) Steel Mountain lab (Docker required)
 cd lab/steel-mountain
 docker compose up -d --build
 docker compose exec attacker python /app/attacker/solve.py
 ```
+
+## Labs
+
+| Casefile | Lab | Runtime | Objective |
+|---|---|---|---|
+| `steel-mountain` | `lab/steel-mountain` | Docker (Modbus PLC + attacker) | Raise the HVAC setpoint to 32.0 °C and stop the fan |
+| `deus-group` | `lab/deus-group` | Local Python only | Divert the Deus Group funds and lock the owners out |
+
+`hello-friend`, `zer0-day`, and `femtocell` ship a walkthrough and a detection
+rule without a container.
 
 ## Directories
 

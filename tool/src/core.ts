@@ -9,11 +9,18 @@ export type Technique = { name: string; attck: string; tactic: string };
 
 export type Lab = {
   path: string;
+  /** "docker" (default) runs through Compose; "local" runs scripts in place. */
+  kind?: "docker" | "local";
   difficulty: string;
   duration: string;
   entry: string;
   check?: string;
+  reset?: string;
 };
+
+export function labKind(lab: Lab): "docker" | "local" {
+  return lab.kind ?? "docker";
+}
 
 export type Reference = string | { title: string; url: string };
 
@@ -139,10 +146,12 @@ export function serializeEpisode(ep: Episode) {
     lab: ep.lab
       ? {
           path: ep.lab.path,
+          kind: labKind(ep.lab),
           difficulty: ep.lab.difficulty,
           duration: ep.lab.duration,
           entry: ep.lab.entry,
           check: ep.lab.check ?? null,
+          reset: ep.lab.reset ?? null,
         }
       : null,
     walkthrough: ep.walkthrough ?? null,

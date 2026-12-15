@@ -11,6 +11,7 @@ import {
   formatRow,
   idColumnWidth,
   isValidDate,
+  labKind,
   parseArgs,
   serializeEpisode,
   verifyEpisode,
@@ -194,6 +195,41 @@ test("verifyEpisodes reports one result per casefile", () => {
     episodes.map((ep) => ep.id),
   );
   assert.ok(results.every((result) => result.ok));
+});
+
+test("labKind defaults to docker and passes local through", () => {
+  assert.equal(labKind({ path: "lab/x", difficulty: "easy", duration: "5 min", entry: "x" }), "docker");
+  assert.equal(
+    labKind({ path: "lab/x", kind: "local", difficulty: "easy", duration: "5 min", entry: "x" }),
+    "local",
+  );
+});
+
+test("serializeEpisode carries lab kind and reset command", () => {
+  const local = serializeEpisode({
+    ...episodes[0],
+    lab: {
+      path: "lab/local",
+      kind: "local",
+      difficulty: "beginner",
+      duration: "15 min",
+      entry: "python3 attacker.py",
+      check: "python3 check.py",
+      reset: "python3 reset.py",
+    },
+  });
+  assert.deepEqual(local.lab, {
+    path: "lab/local",
+    kind: "local",
+    difficulty: "beginner",
+    duration: "15 min",
+    entry: "python3 attacker.py",
+    check: "python3 check.py",
+    reset: "python3 reset.py",
+  });
+  const docker = serializeEpisode(episodes[0]);
+  assert.equal(docker.lab.kind, "docker");
+  assert.equal(docker.lab.reset, null);
 });
 
 test("computeStats aggregates the fixture", () => {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-03",
+  "updated": "2026-12-16",
   "episodes": [
     {
       "id": "steel-mountain",
@@ -263,7 +263,15 @@
         }
       ],
       "article": "content/casefiles/deus-group.md",
-      "lab": null,
+      "lab": {
+        "path": "lab/deus-group",
+        "kind": "local",
+        "difficulty": "beginner",
+        "duration": "15 min",
+        "entry": "python3 attacker.py",
+        "check": "python3 check.py",
+        "reset": "python3 reset.py"
+      },
       "walkthrough": "lab/deus-group/README.md",
       "detections": [
         "lab/deus-group/detections/wire-fraud.yml"

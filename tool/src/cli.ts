@@ -13,6 +13,7 @@ import {
   findEpisode,
   formatRow,
   idColumnWidth,
+  labKind,
   parseArgs,
   serializeEpisode,
   serializeEpisodes,
@@ -113,8 +114,14 @@ function show(id: string, json: boolean): number {
 
   if (ep.lab) {
     console.log(bold("Lab"));
-    console.log(`  ${ep.lab.path}  ${dim(`${ep.lab.difficulty} · ${ep.lab.duration}`)}`);
-    console.log(dim(`  start: hello lab ${ep.id} --up`));
+    console.log(`  ${ep.lab.path}  ${dim(`${labKind(ep.lab)} · ${ep.lab.difficulty} · ${ep.lab.duration}`)}`);
+    console.log(
+      dim(
+        labKind(ep.lab) === "docker"
+          ? `  start: hello lab ${ep.id} --up`
+          : `  start: cd ${ep.lab.path} && ${ep.lab.entry}`,
+      ),
+    );
     console.log();
   }
 
@@ -161,6 +168,20 @@ function run(command: string, args: string[], cwd: string): number {
   return result.status ?? 1;
 }
 
+function runShell(command: string, cwd: string): number {
+  const result = spawnSync("sh", ["-c", command], { cwd, stdio: "inherit" });
+  if (result.error) {
+    console.error(red(`Could not run: ${command}`));
+    return 1;
+  }
+  return result.status ?? 1;
+}
+
+function noCommand(id: string, flag: string, what: string): number {
+  console.error(red(`Lab ${id} declares no ${what} command (--${flag}).`));
+  return 1;
+}
+
 function lab(id: string, flags: string[]): number {
   const ep = findEpisode(db.episodes, id);
   if (!ep) return notFound(id);
@@ -176,6 +197,33 @@ function lab(id: string, flags: string[]): number {
     return 1;
   }
 
+  if (labKind(ep.lab) === "local") {
+    if (flags.includes("--up")) {
+      console.log(dim(`$ ${ep.lab.entry}  (${ep.lab.path})`));
+      return runShell(ep.lab.entry, labDir);
+    }
+    if (flags.includes("--check")) {
+      if (!ep.lab.check) return noCommand(ep.id, "check", "check");
+      console.log(dim(`$ ${ep.lab.check}  (${ep.lab.path})`));
+      return runShell(ep.lab.check, labDir);
+    }
+    if (flags.includes("--reset")) {
+      if (!ep.lab.reset) return noCommand(ep.id, "reset", "reset");
+      console.log(dim(`$ ${ep.lab.reset}  (${ep.lab.path})`));
+      return runShell(ep.lab.reset, labDir);
+    }
+    console.log();
+    console.log(`${bold(ep.title)} ${dim("· local lab")}`);
+    console.log(`  path      : ${ep.lab.path}`);
+    console.log(`  difficulty: ${ep.lab.difficulty}`);
+    console.log(`  duration  : ${ep.lab.duration}`);
+    console.log(`  attack    : hello lab ${ep.id} --up`);
+    console.log(`  check     : hello lab ${ep.id} --check`);
+    if (ep.lab.reset) console.log(`  reset     : hello lab ${ep.id} --reset`);
+    console.log();
+    return 0;
+  }
+
   if (flags.includes("--up")) {
     console.log(dim(`$ docker compose up -d --build  (${ep.lab.path})`));
     const code = run("docker", ["compose", "up", "-d", "--build"], labDir);
@@ -184,7 +232,7 @@ function lab(id: string, flags: string[]): number {
     console.log(green("Lab ready."));
     console.log(`  target : ${ep.lab.path}`);
     console.log(`  enter  : docker compose exec attacker bash`);
-    console.log(`  check  : ${ep.lab.check ?? "docker compose exec attacker python /app/attacker/check.py"}`);
+    console.log(`  check  : hello lab ${ep.id} --check`);
     console.log(dim(`  down   : hello lab ${ep.id} --down`));
     return 0;
   }
@@ -194,13 +242,20 @@ function lab(id: string, flags: string[]): number {
     return run("docker", ["compose", "down"], labDir);
   }
 
+  if (flags.includes("--check")) {
+    if (!ep.lab.check) return noCommand(ep.id, "check", "check");
+    console.log(dim(`$ ${ep.lab.check}  (${ep.lab.path})`));
+    return runShell(ep.lab.check, labDir);
+  }
+
   console.log();
-  console.log(`${bold(ep.title)} ${dim("· lab")}`);
+  console.log(`${bold(ep.title)} ${dim("· docker lab")}`);
   console.log(`  path      : ${ep.lab.path}`);
   console.log(`  difficulty: ${ep.lab.difficulty}`);
   console.log(`  duration  : ${ep.lab.duration}`);
   console.log(`  start     : hello lab ${ep.id} --up`);
-  console.log(`  check     : ${ep.lab.check ?? "-"}`);
+  console.log(`  check     : hello lab ${ep.id} --check`);
+  console.log(`  down      : hello lab ${ep.id} --down`);
   console.log();
   return 0;
 }
@@ -257,8 +312,10 @@ ${bold("Usage")}
   hello show <id>            Show techniques, write-up, and lab
   hello show <id> --json     Machine-readable casefile
   hello lab <id>             Lab details
-  hello lab <id> --up        Start the lab with Docker
-  hello lab <id> --down      Tear the lab down
+  hello lab <id> --up        Start the lab (Docker or local script)
+  hello lab <id> --check     Run the lab's success check
+  hello lab <id> --reset     Reset a local lab (when declared)
+  hello lab <id> --down      Tear a Docker lab down
   hello verify               Check paths, dates, and verified flags
   hello stats                Counts across the dataset
   hello help                 This screen
