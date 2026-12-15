@@ -211,7 +211,7 @@ function doSolve(state: DeusState): DeusResult {
   next.steps.otp = true;
   next.steps.lock = true;
   lines.push(`[+] diverted ${money(total)} to ${ben.id}`);
-  lines.push("[+] attack complete — run check to verify");
+  lines.push("[+] attack complete; run check to verify");
   return { lines, state: next };
 }
 
@@ -232,7 +232,7 @@ export function runCommand(raw: string, state: DeusState): DeusResult {
         `beneficiary  ${money(beneficiary(state)?.balance ?? 0)}`,
         `Deus Group   ${money(totalDrained(state))} remaining across ${deusAccounts(state).length} accounts`,
         `drained=${chk.drained} locked=${chk.lockedOut}`,
-        `pending 2FA  ${state.pending ? "yes — read it with inbox" : "none"}`,
+        `pending 2FA  ${state.pending ? "yes, read it with inbox" : "none"}`,
         `flag         ${state.flag ? "captured" : "not captured"}`,
       ],
       state: next,
@@ -253,7 +253,7 @@ export function runCommand(raw: string, state: DeusState): DeusResult {
 
   if (verb === "inbox" || verb === "sms") {
     if (state.inbox.length === 0) {
-      return { lines: ["(SMS inbox is empty — forge a transfer first with: transfer deus_zhang fsociety_escrow 275000000)"], state: next };
+      return { lines: ["(SMS inbox is empty, forge a transfer first with: transfer deus_zhang fsociety_escrow 275000000)"], state: next };
     }
     return {
       lines: state.inbox.map(
@@ -266,7 +266,7 @@ export function runCommand(raw: string, state: DeusState): DeusResult {
   if (verb === "transfer") {
     if (state.pending) {
       return {
-        lines: ["a transfer is already awaiting its 2FA code — read it with inbox, then confirm <code>"],
+        lines: ["a transfer is already awaiting its 2FA code, read it with inbox, then confirm <code>"],
         state: next,
       };
     }
@@ -314,7 +314,7 @@ export function runCommand(raw: string, state: DeusState): DeusResult {
     const code = args[0] ?? "";
     const pending = state.pending;
     if (!pending) {
-      return { lines: ["no transfer is awaiting a 2FA code — start one with: transfer deus_zhang fsociety_escrow 275000000"], state: next };
+      return { lines: ["no transfer is awaiting a 2FA code, start one with: transfer deus_zhang fsociety_escrow 275000000"], state: next };
     }
     if (code !== pending.otp) {
       return { lines: ["[bank] invalid 2FA code"], state: next };
@@ -337,7 +337,7 @@ export function runCommand(raw: string, state: DeusState): DeusResult {
     next.steps.otp = true;
     return {
       lines: [
-        `[bank] code accepted — transferred ${money(pending.amount)} to ${pending.beneficiary}`,
+        `[bank] code accepted, transferred ${money(pending.amount)} to ${pending.beneficiary}`,
         `audit: ${JSON.stringify(entry)}`,
         "detector: new beneficiary · high value · off-hours (03:14 UTC)",
       ],
@@ -374,7 +374,7 @@ export function runCommand(raw: string, state: DeusState): DeusResult {
       next.steps.flag = true;
       lines.push("[+] FSOCIETY{deus_funds_diverted}");
     } else {
-      lines.push("[-] heist incomplete — drain every account with a valid 2FA code and lock the owners");
+      lines.push("[-] heist incomplete: drain every account with a valid 2FA code and lock the owners");
     }
     return { lines, state: next };
   }

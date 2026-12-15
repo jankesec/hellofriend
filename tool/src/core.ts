@@ -107,7 +107,7 @@ export function formatRow(
 ): string {
   const label = ep.status === "published" ? "published" : "draft";
   const pad = " ".repeat(Math.max(0, 9 - label.length));
-  return `${ep.id.padEnd(idWidth)}  S${ep.season}      ${badge(label)}${pad}  ${ep.title} — ${ep.subtitle}`;
+  return `${ep.id.padEnd(idWidth)}  S${ep.season}      ${badge(label)}${pad}  ${ep.title}, ${ep.subtitle}`;
 }
 
 /** Resolve a casefile by id or title, case-insensitively. */

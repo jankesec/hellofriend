@@ -20,7 +20,7 @@ const refLabel = (r: unknown) => (typeof r === "string" ? r : (r as any).title);
 const refUrl = (r: unknown) => (typeof r === "string" ? r : (r as any).url);
 ---
 
-<Base title={`${ep.title} — ${ep.subtitle}`} description={ep.summary} active="casefiles">
+<Base title={`${ep.title}, ${ep.subtitle}`} description={ep.summary} active="casefiles">
   <article>
     <header class="article-head">
       <a href="/casefiles" class="eyebrow">← casefiles</a>

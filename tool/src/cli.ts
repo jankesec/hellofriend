@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * hello — show casefiles, techniques, and labs from one place.
+ * hello, show casefiles, techniques, and labs from one place.
  * Zero dependencies; runs on Node 22+ via native type stripping.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -59,7 +59,7 @@ function statusBadge(status: Episode["status"]): string {
 }
 
 function refText(r: Reference): string {
-  return typeof r === "string" ? r : `${r.title} — ${r.url}`;
+  return typeof r === "string" ? r : `${r.title}, ${r.url}`;
 }
 
 function printJson(value: unknown): void {
@@ -406,7 +406,7 @@ function stats(): void {
 
 function help(): void {
   console.log(`
-${bold("hello")} ${dim("— Mr. Robot × security")}
+${bold("hello")} ${dim(", Mr. Robot × security")}
 
 ${bold("Usage")}
   hello list [filter]        List casefiles (optionally filtered)

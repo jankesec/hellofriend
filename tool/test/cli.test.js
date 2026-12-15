@@ -81,11 +81,11 @@ test("formatRow preserves the list column layout", () => {
   const width = idColumnWidth(episodes);
   assert.equal(
     formatRow(episodes[0], width),
-    "steel-mountain  S1      published  Steel Mountain — Breaking in",
+    "steel-mountain  S1      published  Steel Mountain, Breaking in",
   );
   assert.equal(
     formatRow(episodes[2], width),
-    "zer0-day        S1      draft      5/9 — The wiper",
+    "zer0-day        S1      draft      5/9, The wiper",
   );
 });
 

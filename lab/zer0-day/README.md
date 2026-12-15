@@ -1,4 +1,4 @@
-# 5/9 — wiper walkthrough
+# 5/9, wiper walkthrough
 
 A controlled simulation of "encrypt + destroy key" mechanics, on a directory
 you explicitly target. No containers; run it on scratch files only.
@@ -30,13 +30,13 @@ ls records   # key.bin is gone; files are now garbage
 ## What this demonstrates
 
 - With the key retained, decryption is a reverse XOR (recoverable).
-- With `--destroy-key`, the data is unrecoverable — the definition of a wiper.
+- With `--destroy-key`, the data is unrecoverable, the definition of a wiper.
 - A real wiper additionally inhibits recovery: it deletes shadow copies and
   backups (ATT&CK T1490).
 
 ## Detection
 
-- `detections/inhibit-system-recovery.yml` — Sigma rule for `vssadmin` /
+- `detections/inhibit-system-recovery.yml`, Sigma rule for `vssadmin` /
   `wbadmin` / `bcdedit` deletion commands.
 
 ## Debrief

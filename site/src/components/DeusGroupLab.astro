@@ -7,18 +7,18 @@ const { lang = "en" } = Astro.props;
 
 const copy = {
   en: {
-    lead: "Run the 409 Conflict heist right here. Enumerate Cyprus National Bank accounts and phone numbers, forge a transfer, read the owner's 2FA code from the SMS inbox, replay it, lock the owners out, and check the flag. No install, no Python — the bank ledger is simulated in your browser.",
+    lead: "Run the 409 Conflict heist right here. Enumerate Cyprus National Bank accounts and phone numbers, forge a transfer, read the owner's 2FA code from the SMS inbox, replay it, lock the owners out, and check the flag. No install, no Python, the bank ledger is simulated in your browser.",
     bar: "attacker@deus-group · interactive (simulated)",
     briefAria: "Scenario briefing",
     showHead: "Where it happens in the show",
-    showP1: "Season 4, episodes 9 and 10 — \"409 Conflict\" and \"410 Gone\". The Deus Group is the secret club of billionaires the show calls \"the 1% of the 1%\", sitting above E Corp and the Dark Army. Their money is in accounts at Cyprus National Bank.",
-    showP2: "Elliot and Darlene rob every member at once. Each member's phone number is tied to their bank account: a doxxing video panics the members into reaching for their phones, and a cell-tower hack plus number capture harvests the rest. Once a number is matched to an account, starting a transfer makes the bank text a 2FA code to that phone — Darlene's script grabs the codes and moves the money before anyone reacts. Episode 10 redistributes the stolen billions into every E-Coin account.",
+    showP1: "Season 4, episodes 9 and 10, \"409 Conflict\" and \"410 Gone\". The Deus Group is the secret club of billionaires the show calls \"the 1% of the 1%\", sitting above E Corp and the Dark Army. Their money is in accounts at Cyprus National Bank.",
+    showP2: "Elliot and Darlene rob every member at once. Each member's phone number is tied to their bank account: a doxxing video panics the members into reaching for their phones, and a cell-tower hack plus number capture harvests the rest. Once a number is matched to an account, starting a transfer makes the bank text a 2FA code to that phone, Darlene's script grabs the codes and moves the money before anyone reacts. Episode 10 redistributes the stolen billions into every E-Coin account.",
     labHead: "What you will do here",
     labIntro: "You play fsociety's script step by step. Each command is the technical move behind one beat of the episode:",
     labSteps: [
       ["enumerate", "List the Deus Group accounts, their phone numbers, and balances (account takeover, T1078)."],
       ["transfer deus_zhang fsociety_escrow 275000000", "Forge a payment instruction: new beneficiary, huge amount, 03:14 off-hours timestamp (T1565). The bank sends a 2FA code to the owner's phone."],
-      ["inbox", "Read the owner's SMS inbox — your interception of the 2FA channel (T1111). Copy the 6-digit code."],
+      ["inbox", "Read the owner's SMS inbox, your interception of the 2FA channel (T1111). Copy the 6-digit code."],
       ["confirm 482913", "Replay the intercepted code. The bank accepts it and moves the funds (CWE-294, CWE-345)."],
       ["lock deus_zhang", "Remove the owner's access so the transfer cannot be reversed (T1531). Then run check to verify the flag."],
     ],
@@ -46,7 +46,7 @@ const copy = {
       ["Lock the owners out", "lock deus_zhang"],
       ["Verify the flag", "check"],
     ],
-    boot1: "Interactive simulator — no Docker required.",
+    boot1: "Interactive simulator. No Docker required.",
     boot2: 'Type "help" for commands. Read the 2FA code with inbox, replay it with confirm <code>, then check.',
     quickLabel: "quick:",
     btnEnumerate: "enumerate",
@@ -72,7 +72,7 @@ const copy = {
       [
         "03 / payment fraud",
         "Three signals stand out",
-        "High value, a new beneficiary, and an off-hours timestamp. The audit log and Sigma rule flag exactly those signals — as the 2016 Bangladesh Bank SWIFT heist showed.",
+        "High value, a new beneficiary, and an off-hours timestamp. The audit log and Sigma rule flag exactly those signals, as the 2016 Bangladesh Bank SWIFT heist showed.",
       ],
     ],
     detailsSummary: "Run the real lab locally (Python)",
@@ -80,18 +80,18 @@ const copy = {
     disclaimer: "This page is an educational simulation. The local lab touches only its own files; accessing a real bank or moving real money without authorization is wire fraud.",
   },
   tr: {
-    lead: "409 Conflict soygununu doğrudan burada çalıştır. Cyprus National Bank hesaplarını ve telefon numaralarını numaralandır, bir transfer talimatı oluştur, sahibinin 2FA kodunu SMS inbox'tan oku, tekrar oynat, sahipleri kilitle ve flag'i doğrula. Kurulum yok, Python yok — banka ledger'ı tarayıcında simüle edilir.",
+    lead: "409 Conflict soygununu doğrudan burada çalıştır. Cyprus National Bank hesaplarını ve telefon numaralarını numaralandır, bir transfer talimatı oluştur, sahibinin 2FA kodunu SMS inbox'tan oku, tekrar oynat, sahipleri kilitle ve flag'i doğrula. Kurulum yok, Python yok, banka ledger'ı tarayıcında simüle edilir.",
     bar: "attacker@deus-group · etkileşimli (simülasyon)",
     briefAria: "Senaryo özeti",
     showHead: "Dizide nerede geçiyor?",
-    showP1: "4. sezon, 9. ve 10. bölüm — \"409 Conflict\" ve \"410 Gone\". Deus Group, dizinin \"yüzde 1'in yüzde 1'i\" dediği; E Corp'un ve Dark Army'nin de üstünde duran gizli milyarderler kulübü. Servetleri Cyprus National Bank hesaplarında duruyor.",
-    showP2: "Elliot ve Darlene tüm üyeleri aynı anda soymayı planlar. Her üyenin telefon numarası banka hesabına bağlıdır: fsociety'nin doxxing videosu üyeleri paniğe sokup telefonlarına sarılmalarına yol açar; bir cep telefonu kulesi hack'i ve numara yakalama gerisini toplar. Numara hesaba eşleşince transfer başlatmak, bankanın o telefona 2FA kodu göndermesini tetikler — Darlene'in script'i kodları yakalayıp transferleri herkes tepki vermeden tamamlar. 10. bölümde çalınan milyarlar her E-Coin hesabına dağıtılır.",
+    showP1: "4. sezon, 9. ve 10. bölüm, \"409 Conflict\" ve \"410 Gone\". Deus Group, dizinin \"yüzde 1'in yüzde 1'i\" dediği; E Corp'un ve Dark Army'nin de üstünde duran gizli milyarderler kulübü. Servetleri Cyprus National Bank hesaplarında duruyor.",
+    showP2: "Elliot ve Darlene tüm üyeleri aynı anda soymayı planlar. Her üyenin telefon numarası banka hesabına bağlıdır: fsociety'nin doxxing videosu üyeleri paniğe sokup telefonlarına sarılmalarına yol açar; bir cep telefonu kulesi hack'i ve numara yakalama gerisini toplar. Numara hesaba eşleşince transfer başlatmak, bankanın o telefona 2FA kodu göndermesini tetikler, Darlene'in script'i kodları yakalayıp transferleri herkes tepki vermeden tamamlar. 10. bölümde çalınan milyarlar her E-Coin hesabına dağıtılır.",
     labHead: "Burada ne yapacaksın?",
     labIntro: "fsociety'nin script'ini adım adım sen oynuyorsun. Her komut, bölümdeki bir anın arkasındaki teknik hamle:",
     labSteps: [
       ["enumerate", "Deus Group hesaplarını, telefon numaralarını ve bakiyelerini listele (account takeover, T1078)."],
       ["transfer deus_zhang fsociety_escrow 275000000", "Sahte bir ödeme talimatı oluştur: yeni beneficiary, büyük tutar, 03:14 mesai dışı zaman damgası (T1565). Banka, hesap sahibinin telefonuna bir 2FA kodu gönderir."],
-      ["inbox", "Sahibin SMS inbox'ını oku — 2FA kanalını ele geçirmiş oluyorsun (T1111). 6 haneli kodu kopyala."],
+      ["inbox", "Sahibin SMS inbox'ını oku, 2FA kanalını ele geçirmiş oluyorsun (T1111). 6 haneli kodu kopyala."],
       ["confirm 482913", "Ele geçirdiğin kodu tekrar oynat. Banka kodu kabul eder ve parayı taşır (CWE-294, CWE-345)."],
       ["lock deus_zhang", "Transfer geri alınamasın diye sahibinin erişimini kaldır (T1531). Sonra flag'i doğrulamak için check çalıştır."],
     ],
@@ -119,7 +119,7 @@ const copy = {
       ["Sahipleri kilitle", "lock deus_zhang"],
       ["Flag'i doğrula", "check"],
     ],
-    boot1: "Etkileşimli simülatör — Docker gerekmez.",
+    boot1: "Etkileşimli simülatör (Docker gerekmez).",
     boot2: 'Komutlar için "help" yaz. 2FA kodunu inbox ile oku, confirm <code> ile tekrar oynat, sonra check.',
     quickLabel: "hızlı:",
     btnEnumerate: "enumerate",
@@ -145,7 +145,7 @@ const copy = {
       [
         "03 / payment fraud",
         "Üç sinyal öne çıkar",
-        "Yüksek tutar, yeni beneficiary ve mesai dışı zaman damgası. Audit log ve Sigma kuralı tam bu sinyalleri işaretler — 2016 Bangladesh Bank SWIFT soygununun gösterdiği gibi.",
+        "Yüksek tutar, yeni beneficiary ve mesai dışı zaman damgası. Audit log ve Sigma kuralı tam bu sinyalleri işaretler, 2016 Bangladesh Bank SWIFT soygununun gösterdiği gibi.",
       ],
     ],
     detailsSummary: "Gerçek lab'ı yerelde çalıştır (Python)",
@@ -321,7 +321,7 @@ const scriptStrings = {
     i18nEl?.textContent
       ? JSON.parse(i18nEl.textContent)
       : {
-          boot1: "Interactive simulator — no Docker required.",
+          boot1: "Interactive simulator. No Docker required.",
           boot2: 'Type "help" for commands. Read the 2FA code with inbox, replay it with confirm <code>, then check.',
           open: "open",
           locked: "locked",

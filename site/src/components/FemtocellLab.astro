@@ -7,23 +7,23 @@ const { lang = "en" } = Astro.props;
 
 const copy = {
   en: {
-    lead: "Run the femtocell / IMSI catcher hunt right here. Passively scan GSM900 for cells, inspect the broadcast fields of a legitimate tower and a rogue base station, flag the catcher, and check the flag. No SDR, no install — the radio is simulated in your browser.",
+    lead: "Run the femtocell / IMSI catcher hunt right here. Passively scan GSM900 for cells, inspect the broadcast fields of a legitimate tower and a rogue base station, flag the catcher, and check the flag. No SDR, no install, the radio is simulated in your browser.",
     bar: "observer@femtocell · interactive (simulated)",
     briefAria: "Scenario briefing",
     showHead: "Where it happens in the show",
-    showP1: "Season 2, episodes eps2.3_logic_b0mb.hc and eps2.4_m4ster-s1ave.aes. In Elliot's cold-open plan, Android zero-days are delivered through a hacked femtocell — \"my personal cell tower\" — that phones join automatically, with no prompt and no icon.",
+    showP1: "Season 2, episodes eps2.3_logic_b0mb.hc and eps2.4_m4ster-s1ave.aes. In Elliot's cold-open plan, Android zero-days are delivered through a hacked femtocell, \"my personal cell tower\", that phones join automatically, with no prompt and no icon.",
     showP2: "Angela carries the gear into E Corp and plants it on the 23rd floor where the FBI field office sits: a battery backup into a power strip, the femtocell into a network switch. Across the street, Darlene aims a cantenna at the building and pulls the collected data over a hidden Wi-Fi network. The femtocell runs an OpenWRT-based web UI.",
     labHead: "What you will do here",
     labIntro: "You play the passive observer step by step. Each command is one technical move behind the scene:",
     labSteps: [
       ["scan", "Passively list GSM900 cells the way grgsm_scanner -b GSM900 does: ARFCN, frequency, Cell ID, LAC, cipher, neighbors."],
       ["inspect 42", "Inspect the legitimate cell: LAC 1001, Cell ID 42, cipher A5/3, three neighbors (ARFCN 34, 40, 51), risk 0/100."],
-      ["inspect 77777", "Inspect the rogue cell: LAC 9999, Cell ID 77777, cipher A5/0, no neighbors — four tells, risk 90/100."],
+      ["inspect 77777", "Inspect the rogue cell: LAC 9999, Cell ID 77777, cipher A5/0, no neighbors, four tells, risk 90/100."],
       ["flag 77777", "Report the rogue cell as an IMSI catcher / rogue base station."],
       ["check", "Verify the report and print the flag."],
     ],
     labOutro: "tx is refused (passive lab only), reset restores the radio state, and the real lab in lab/femtocell is passive only: Path A runs gr-gsm + RTL-SDR, Path B reads an annotated sample.",
-    bootHint: "Type \"help\" or \"scan\" to list GSM900 cells. Transmitting is refused — passive receive only.",
+    bootHint: "Type \"help\" or \"scan\" to list GSM900 cells. Transmitting is refused, passive receive only.",
     terminalAria: "Femtocell interactive terminal",
     outAria: "Terminal output",
     inputAria: "Simulator command",
@@ -62,7 +62,7 @@ const copy = {
       [
         "01 / one-way trust",
         "The phone never checks the tower",
-        "In 2G GSM the network authenticates the phone, but the phone never authenticates the network — spoofing a real operator's MCC/MNC is enough (CWE-290), and a catcher can decline to encrypt or authenticate (CWE-306). A5/1 has been broken for years, and a rogue cell can force A5/0 (no encryption) while impersonating the tower (T1557) and sniffing the traffic (T1040).",
+        "In 2G GSM the network authenticates the phone, but the phone never authenticates the network, spoofing a real operator's MCC/MNC is enough (CWE-290), and a catcher can decline to encrypt or authenticate (CWE-306). A5/1 has been broken for years, and a rogue cell can force A5/0 (no encryption) while impersonating the tower (T1557) and sniffing the traffic (T1040).",
       ],
       [
         "02 / real-world basis",
@@ -72,7 +72,7 @@ const copy = {
       [
         "03 / detection & defense",
         "Four tells, then fix the trust model",
-        "A rogue cell announces itself through an unknown Cell ID or LAC, a sudden serving-cell change, an empty neighbor list, and a weak or absent cipher — SnoopSnitch scores these on rooted Qualcomm phones, SeaGlass spreads sensors city-wide, and the lab's Sigma rule imsi-catcher.yml flags the same attaches. The fix is carrier-side registration and whitelisting of femtocells, preferring UMTS/LTE mutual authentication, and disabling 2G or treating a forced downgrade to 2G as an event.",
+        "A rogue cell announces itself through an unknown Cell ID or LAC, a sudden serving-cell change, an empty neighbor list, and a weak or absent cipher, SnoopSnitch scores these on rooted Qualcomm phones, SeaGlass spreads sensors city-wide, and the lab's Sigma rule imsi-catcher.yml flags the same attaches. The fix is carrier-side registration and whitelisting of femtocells, preferring UMTS/LTE mutual authentication, and disabling 2G or treating a forced downgrade to 2G as an event.",
       ],
     ],
     detailsSummary: "Run the passive lab locally",
@@ -80,23 +80,23 @@ const copy = {
     disclaimer: "This page is an educational simulation. The real lab is passive receive only: cellular spectrum is licensed, transmitting without a license is illegal, and intercepting other people's traffic is a crime.",
   },
   tr: {
-    lead: "Femtocell / IMSI catcher avını doğrudan burada çalıştır. GSM900'ü pasif olarak tara, meşru bir kule ile rogue bir base station'ın broadcast alanlarını incele, catcher'ı flag'le ve flag'i doğrula. SDR yok, kurulum yok — radyo tarayıcında simüle edilir.",
+    lead: "Femtocell / IMSI catcher avını doğrudan burada çalıştır. GSM900'ü pasif olarak tara, meşru bir kule ile rogue bir base station'ın broadcast alanlarını incele, catcher'ı flag'le ve flag'i doğrula. SDR yok, kurulum yok, radyo tarayıcında simüle edilir.",
     bar: "observer@femtocell · etkileşimli (simülasyon)",
     briefAria: "Senaryo özeti",
     showHead: "Dizide nerede geçiyor?",
-    showP1: "2. sezon, eps2.3_logic_b0mb.hc ve eps2.4_m4ster-s1ave.aes bölümleri. Elliot'ın cold-open planında Android zero-day'ler hack'lenmiş bir femtocell — \"kişisel cep kulem\" — üzerinden teslim edilir; telefonlar hiçbir uyarı veya simge olmadan bu hücreye otomatik katılır.",
+    showP1: "2. sezon, eps2.3_logic_b0mb.hc ve eps2.4_m4ster-s1ave.aes bölümleri. Elliot'ın cold-open planında Android zero-day'ler hack'lenmiş bir femtocell, \"kişisel cep kulem\", üzerinden teslim edilir; telefonlar hiçbir uyarı veya simge olmadan bu hücreye otomatik katılır.",
     showP2: "Angela ekipmanı E Corp'a sokup FBI field office'in bulunduğu 23. kata kurar: battery backup bir power strip'e, femtocell bir network switch'e bağlanır. Karşı sokaktaki Darlene cantenna'yı binaya doğrultup toplanan veriyi gizli bir Wi-Fi ağı üzerinden çeker. Femtocell OpenWRT tabanlı bir web UI çalıştırır.",
     labHead: "Burada ne yapacaksın?",
     labIntro: "Pasif gözlemciyi adım adım sen oynuyorsun. Her komut, sahnenin arkasındaki bir teknik hamle:",
     labSteps: [
       ["scan", "GSM900 hücrelerini grgsm_scanner -b GSM900 gibi pasif olarak listele: ARFCN, frekans, Cell ID, LAC, cipher, neighbors."],
       ["inspect 42", "Meşru hücreyi incele: LAC 1001, Cell ID 42, cipher A5/3, üç neighbor (ARFCN 34, 40, 51), risk 0/100."],
-      ["inspect 77777", "Rogue hücreyi incele: LAC 9999, Cell ID 77777, cipher A5/0, neighbor yok — dört tell, risk 90/100."],
+      ["inspect 77777", "Rogue hücreyi incele: LAC 9999, Cell ID 77777, cipher A5/0, neighbor yok, dört tell, risk 90/100."],
       ["flag 77777", "Rogue hücreyi IMSI catcher / rogue base station olarak bildir."],
       ["check", "Bildirimi doğrula ve flag'i yazdır."],
     ],
     labOutro: "tx reddedilir (yalnızca pasif lab), reset radyo durumunu sıfırlar; lab/femtocell içindeki gerçek lab da pasiftir: Path A gr-gsm + RTL-SDR çalıştırır, Path B açıklamalı örneği okur.",
-    bootHint: "GSM900 hücrelerini listelemek için \"help\" veya \"scan\" yaz. Transmit reddedilir — yalnızca pasif alım.",
+    bootHint: "GSM900 hücrelerini listelemek için \"help\" veya \"scan\" yaz. Transmit reddedilir, yalnızca pasif alım.",
     terminalAria: "Femtocell etkileşimli terminali",
     outAria: "Terminal çıktısı",
     inputAria: "Simülatör komutu",
@@ -135,7 +135,7 @@ const copy = {
       [
         "01 / tek yönlü güven",
         "Telefon kuleyi hiç doğrulamaz",
-        "2G GSM'de ağ telefonu doğrular, ama telefon ağı asla doğrulamaz — gerçek bir operatörün MCC/MNC'sini taklit etmek yeterlidir (CWE-290) ve bir catcher şifrelemeyi veya kimlik doğrulamayı reddedebilir (CWE-306). A5/1 yıllardır kırık ve rogue bir hücre, kuleyi taklit ederek (T1557) trafiği dinlerken (T1040) A5/0'a (şifreleme yok) zorlayabilir.",
+        "2G GSM'de ağ telefonu doğrular, ama telefon ağı asla doğrulamaz, gerçek bir operatörün MCC/MNC'sini taklit etmek yeterlidir (CWE-290) ve bir catcher şifrelemeyi veya kimlik doğrulamayı reddedebilir (CWE-306). A5/1 yıllardır kırık ve rogue bir hücre, kuleyi taklit ederek (T1557) trafiği dinlerken (T1040) A5/0'a (şifreleme yok) zorlayabilir.",
       ],
       [
         "02 / gerçek dünya temeli",
@@ -145,7 +145,7 @@ const copy = {
       [
         "03 / tespit ve savunma",
         "Dört tell, sonra güven modelini düzelt",
-        "Rogue bir hücre kendini bilinmeyen bir Cell ID veya LAC, ani serving-cell değişimi, boş neighbor listesi ve zayıf ya da hiç olmayan cipher ile belli eder — SnoopSnitch bunları root'lu Qualcomm telefonlarda puanlar, SeaGlass sensörleri şehir ölçeğine yayar ve lab'ın Sigma kuralı imsi-catcher.yml aynı attach'leri işaretler. Çözüm, carrier tarafında femtocell registration/whitelisting, UMTS/LTE mutual authentication'ı tercih etmek ve 2G'yi kapatmak ya da 2G'ye zorla downgrade'i bir olay olarak ele almaktır.",
+        "Rogue bir hücre kendini bilinmeyen bir Cell ID veya LAC, ani serving-cell değişimi, boş neighbor listesi ve zayıf ya da hiç olmayan cipher ile belli eder, SnoopSnitch bunları root'lu Qualcomm telefonlarda puanlar, SeaGlass sensörleri şehir ölçeğine yayar ve lab'ın Sigma kuralı imsi-catcher.yml aynı attach'leri işaretler. Çözüm, carrier tarafında femtocell registration/whitelisting, UMTS/LTE mutual authentication'ı tercih etmek ve 2G'yi kapatmak ya da 2G'ye zorla downgrade'i bir olay olarak ele almaktır.",
       ],
     ],
     detailsSummary: "Pasif lab'ı yerelde çalıştır",
@@ -238,15 +238,15 @@ const scriptStrings = {
         </div>
         <div class="sim-row">
           <dt>{t.cipher}</dt>
-          <dd id="femto-cipher">—</dd>
+          <dd id="femto-cipher">-</dd>
         </div>
         <div class="sim-row">
           <dt>{t.neighbors}</dt>
-          <dd id="femto-neighbors">—</dd>
+          <dd id="femto-neighbors">-</dd>
         </div>
         <div class="sim-row">
           <dt>{t.riskScore}</dt>
-          <dd id="femto-risk">—</dd>
+          <dd id="femto-risk">-</dd>
         </div>
         <div class="sim-row">
           <dt>{t.verdict}</dt>
@@ -319,7 +319,7 @@ MCC=262 MNC=02 LAC=1001 CellID=42
 Cipher: A5/3
 Neighbors: ARFCN 34, 40, 51
 
-# ROGUE (IMSI catcher / femtocell) — the tells
+# ROGUE (IMSI catcher / femtocell), the tells
 MCC=262 MNC=02 LAC=9999 CellID=77777   # LAC/CellID not in operator inventory
 Cipher: A5/0                            # no encryption at all
 Neighbors: (none)                       # keeps the phone pinned to the catcher</span></pre>
@@ -345,7 +345,7 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
     i18nEl?.textContent
       ? JSON.parse(i18nEl.textContent)
       : {
-          bootHint: 'Type "help" or "scan" to list GSM900 cells. Transmitting is refused — passive receive only.',
+          bootHint: 'Type "help" or "scan" to list GSM900 cells. Transmitting is refused, passive receive only.',
           flagLocked: "flag: locked",
           flagCaptured: "flag: captured",
           servingNone: "none",
@@ -413,13 +413,13 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
     const serving = CELLS.find((c) => c.kind === state.serving) ?? null;
 
     $("femto-serving").textContent = serving ? `Cell ID ${serving.cellId}` : t.servingNone;
-    $("femto-cipher").textContent = serving ? serving.cipher : "—";
+    $("femto-cipher").textContent = serving ? serving.cipher : "-";
     $("femto-neighbors").textContent = serving
       ? serving.neighbors.length > 0
         ? String(serving.neighbors.length)
         : t.neighborsNone
-      : "—";
-    $("femto-risk").textContent = serving ? `${serving.score}/100` : "—";
+      : "-";
+    $("femto-risk").textContent = serving ? `${serving.score}/100` : "-";
 
     const verdictEl = $("femto-verdict");
     const verdictState = serving ? serving.kind : "unknown";
@@ -524,7 +524,7 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
   }
 
   // Boot banner.
-  appendLine("[sdr] passive receive only — no transmission", "out");
+  appendLine("[sdr] passive receive only; no transmission", "out");
   appendLine("[sdr] GSM900 downlink scan ready (grgsm_scanner -b GSM900)", "out");
   appendLine(t.bootHint, "dim");
   updateStatus();

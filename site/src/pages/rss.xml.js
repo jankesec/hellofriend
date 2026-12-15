@@ -1,7 +1,7 @@
 import { getCollection } from "astro:content";
 
 const FALLBACK_SITE = "https://hellofriend.example";
-const FEED_TITLE = "hellofriend — casefiles";
+const FEED_TITLE = "hellofriend, casefiles";
 const FEED_DESCRIPTION =
   "Sourced security casefiles that turn the attacks in Mr. Robot into real techniques.";
 

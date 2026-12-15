@@ -183,7 +183,7 @@ export function runCommand(raw: string, state: LabState): CommandResult {
         "Nmap scan report for plc (172.18.0.2)",
         "PORT    STATE SERVICE",
         "502/tcp open  modbus",
-        "hint: read the registers before you write — modbus read hr 0 2",
+        "hint: read the registers before you write, modbus read hr 0 2",
       ],
       state: next,
     };

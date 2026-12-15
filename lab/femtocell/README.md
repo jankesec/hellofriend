@@ -1,4 +1,4 @@
-# femtocell — passive walkthrough
+# femtocell, passive walkthrough
 
 The rogue-femtocell attack, replayed as a *passive* and *observational*
 exercise. You do not transmit, you do not build a live BTS, and you never
@@ -7,8 +7,8 @@ and you learn exactly which fields a rogue one would change.
 
 ## Objective
 
-Understand the four tells of an IMSI catcher / rogue base station — unknown
-cell, unknown Location Area Code, no neighbors, weak cipher — by decoding the
+Understand the four tells of an IMSI catcher / rogue base station, unknown
+cell, unknown Location Area Code, no neighbors, weak cipher, by decoding the
 broadcast channel of a network you are authorized to observe, then by reading
 those same fields off captured data.
 
@@ -17,7 +17,7 @@ those same fields off captured data.
 Cellular spectrum is licensed. Transmitting on it (running OsmoBTS, YateBTS,
 OpenBTS, or a real femtocell) without a license is illegal in most
 jurisdictions. Receiving and passively decoding broadcast control channels is
-a separate activity with its own rules that vary by country — do it only on
+a separate activity with its own rules that vary by country, do it only on
 spectrum you have permission to monitor (for example, a lab SDR kit with a
 test license, or a closed faraday-box setup). This walkthrough uses passive
 reception and offline analysis only. Intercepting other people's traffic is a
@@ -28,15 +28,15 @@ crime; do not do it.
 - **Path A (recommended, no transmit):** passive capture with `gr-gsm` and a
   cheap RTL-SDR, then decode the broadcast channel and inspect cell identity.
 - **Path B (no hardware at all):** read the annotated sample capture below and
-  answer the debrief questions — the same analysis, no radio needed.
+  answer the debrief questions, the same analysis, no radio needed.
 
 ---
 
-## Path A — passive capture with gr-gsm + RTL-SDR
+## Path A, passive capture with gr-gsm + RTL-SDR
 
 ### Prerequisites
 
-- An RTL-SDR dongle (~USD 25) — receive only.
+- An RTL-SDR dongle (~USD 25), receive only.
 - GNU Radio + gr-gsm (Osmocom).
 
 ```bash
@@ -113,7 +113,7 @@ inverse [1][2][3].
 
 ---
 
-## Path B — no hardware: annotated sample
+## Path B, no hardware: annotated sample
 
 This is a stylized extract of a GSM System Information Type 3 broadcast, with
 the fields a rogue base station would tamper with marked:
@@ -126,28 +126,28 @@ Neighbors: ARFCN 34, 40, 51
 ```
 
 ```
-# ROGUE (IMSI catcher / femtocell) — the tells
+# ROGUE (IMSI catcher / femtocell), the tells
 MCC=262 MNC=02 LAC=9999 CellID=77777   # LAC/CellID not in operator inventory
 Cipher: A5/0                            # no encryption at all
 Neighbors: (none)                       # keeps the phone pinned to the catcher
 ```
 
 Compare the two. A phone cannot authenticate the network, so it will attach to
-the rogue cell as long as the signal is stronger — the exact mechanism fsociety
+the rogue cell as long as the signal is stronger, the exact mechanism fsociety
 relies on [4][5].
 
 ---
 
 ## Detection
 
-- `detections/imsi-catcher.yml` — Sigma rule flagging cell attaches to unknown
+- `detections/imsi-catcher.yml`, Sigma rule flagging cell attaches to unknown
   cells, unknown LACs, no-neighbor cells, and weak-cipher attachments.
 
 ### On a device
 
 SnoopSnitch (SRLabs) runs on rooted Qualcomm handsets and scores the same
-signals in parallel — rejected location updates, missing authentication, missing
-ciphering, absent neighbors — to flag a likely IMSI catcher [2]:
+signals in parallel, rejected location updates, missing authentication, missing
+ciphering, absent neighbors, to flag a likely IMSI catcher [2]:
 
 ```bash
 # build the F-Droid flavor (no SafetyNet), then install the APK
@@ -166,7 +166,7 @@ is the single-sensor version of the same idea.
 
 ---
 
-## The transmit path (reference only — do not run)
+## The transmit path (reference only, do not run)
 
 For completeness, the *active* counterpart of this attack is built from the
 same Osmocom ecosystem: **OsmoBTS** (or **YateBTS** / **OpenBTS**) implements a
@@ -179,8 +179,8 @@ where the law applies, and it is out of scope here.
 ## Debrief
 
 1. Why can the phone not tell a rogue femtocell from a real tower?
-2. Which single field change — unknown Cell ID, unknown LAC, no neighbors, or
-   A5/0 — is the strongest signal that a cell is rogue, and why?
+2. Which single field change, unknown Cell ID, unknown LAC, no neighbors, or
+   A5/0, is the strongest signal that a cell is rogue, and why?
 3. How does carrier-side registration/whitelisting defeat the *planted*
    femtocell, and why does iSEC say it must happen inside the carrier network?
 4. Why does disabling 2G (or treating a forced downgrade to 2G as an event)

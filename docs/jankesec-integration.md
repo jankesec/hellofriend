@@ -6,12 +6,12 @@ either side already has.
 
 ## 0. Current state
 
-**hellofriend** — open-source repo:
+**hellofriend**, open-source repo:
 `site/` (Astro demo) + `tool/` (hello CLI) + `lab/` + `data/episodes.json`.
 English-only. Each casefile is fully sourced (`verified`, ATT&CK, CWE,
 references, detection rules, lab or walkthrough).
 
-**jankesec.com** — private Astro monolith (`Documents/01_Projects/jankesec`):
+**jankesec.com**, private Astro monolith (`Documents/01_Projects/jankesec`):
 - Content collections: `blog`, `research` (strict zod schemas, `provenance`
   owner-/source-reviewed, `sourceReviewedAt`, `draft` gate, `series`).
 - EN + TR i18n with parity and translation-drift checks.
@@ -20,12 +20,12 @@ references, detection rules, lab or walkthrough).
 
 ## 1. Principles
 
-1. **One canonical source** for casefiles — hellofriend owns the markdown and
+1. **One canonical source** for casefiles, hellofriend owns the markdown and
    the schema.
 2. **jankesec.com is the publication surface** (SEO, authority, cross-links,
    the project page).
 3. **hellofriend repo is the open-source product** (demo site, CLI, labs).
-4. **Reuse jankesec's checks** — provenance, editorial, publishing, links —
+4. **Reuse jankesec's checks**, provenance, editorial, publishing, links, 
    never re-implement them.
 
 ## 2. How content is shared (decision)
@@ -39,7 +39,7 @@ references, detection rules, lab or walkthrough).
 Recommend **A** (submodule), with B as a later upgrade when the casefile set
 is stable.
 
-**Decided:** A — git submodule. `hellofriend/content/casefiles/*.md` is
+**Decided:** A, git submodule. `hellofriend/content/casefiles/*.md` is
 canonical; jankesec pulls it in at build into `src/content/casefiles/`.
 
 ## 3. Section & routing on jankesec.com
@@ -69,14 +69,14 @@ Define one canonical casefile frontmatter in hellofriend. jankesec's
 | `references[]` | `provenance.references[]` | URLs |
 | `lab`, `walkthrough`, `detections[]` | new fields | rendered in the casefile layout |
 | `draft` | `draft` | same |
-| — | `series: { name: "hellofriend", part, total }` | group the casefiles |
+|, | `series: { name: "hellofriend", part, total }` | group the casefiles |
 
 ## 5. Editorial pipeline wiring
 
 - Extend `check:content`, `check:editorial`, `check:publishing`, `check:links`
   to cover `casefiles`.
 - A casefile cannot be `published` without `provenance.status: owner-reviewed`
-  — this is how hellofriend's `verified` maps onto the existing gate.
+, this is how hellofriend's `verified` maps onto the existing gate.
 - Wire `check:locale` parity **only if** we translate (see §8).
 
 ## 6. Cross-linking & discovery
@@ -88,18 +88,18 @@ Define one canonical casefile frontmatter in hellofriend. jankesec's
 
 ## 7. Phased rollout
 
-**Phase A — data contract**
+**Phase A, data contract**
 - [ ] Publish the canonical casefile schema (in hellofriend).
 - [ ] Add `casefiles` collection in jankesec, hidden behind `publication.json`.
 
-**Phase B — content sync**
+**Phase B, content sync**
 - [ ] Submodule or sync script brings `content/casefiles/*.md` in.
 - [ ] Import the 3 existing casefiles; add nav, RSS, sitemap, covers.
 
-**Phase C — pipeline**
+**Phase C, pipeline**
 - [ ] Wire checks, provenance, and Playwright tests for the new section.
 
-**Phase D — launch**
+**Phase D, launch**
 - [ ] Flip the publication flag; add `projects.json` entry.
 - [ ] Announcement post (`blog`, format `project`) + redirects if any.
 

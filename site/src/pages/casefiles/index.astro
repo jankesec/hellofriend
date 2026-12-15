@@ -12,7 +12,7 @@ const episodes = [...data.episodes].sort(
   <h1>Casefiles</h1>
   <p class="lead">
     Each entry represents an attack class: the scene, the real-world
-    counterpart, the ATT&CK mapping, and — where it exists — a runnable lab.
+    counterpart, the ATT&CK mapping, and, where it exists, a runnable lab.
   </p>
 
   <div class="episode-list">
@@ -24,7 +24,7 @@ const episodes = [...data.episodes].sort(
               {ep.status === "published" ? "published" : "draft"}
             </span>
           </div>
-          <p class="episode-sub">{ep.subtitle} — {ep.summary}</p>
+          <p class="episode-sub">{ep.subtitle}, {ep.summary}</p>
         </div>
         <div class="episode-meta">
           S{ep.season} · {ep.episode}<br />

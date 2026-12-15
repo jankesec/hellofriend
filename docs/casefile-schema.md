@@ -31,7 +31,7 @@ owns this schema; jankesec.com adopts it in its own `casefiles` collection.
 | `verified` + `verifiedDate` | `provenance.status: owner-reviewed` + `sourceReviewedAt` |
 | `references` (in body) | `provenance.references[]` |
 | `draft` | `draft` |
-| — | `series: { name: "hellofriend", part, total }` |
+|, | `series: { name: "hellofriend", part, total }` |
 
 ## Invariants
 

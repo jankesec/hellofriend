@@ -7,19 +7,19 @@ const { lang = "en" } = Astro.props;
 
 const copy = {
   en: {
-    lead: "Run the 5/9 wiper right here. Encrypt the scratch records, keep the key and then destroy it, try to recover, and verify the flag. No install, no Python — the scratch disk is simulated in your browser.",
+    lead: "Run the 5/9 wiper right here. Encrypt the scratch records, keep the key and then destroy it, try to recover, and verify the flag. No install, no Python, the scratch disk is simulated in your browser.",
     bar: "attacker@fsociety · interactive (simulated)",
     briefAria: "Scenario briefing",
     showHead: "Where it happens in the show",
-    showP1: "Season 1 finale — \"eps1.9_zer0-day.avi\". fsociety executes the attack the whole season has been building toward: E Corp's financial records are encrypted and the recovery keys are thrown away, leaving the data unrecoverable. With its digital records gone, E Corp is reduced to shipping paper banking records across the country to rebuild by hand.",
-    showP2: "The finale then reveals the key was not actually destroyed — a detail that reframes the whole attack. In this lab you play it straight: encryption followed by key destruction is a wiper, not ransomware, because there is no way back.",
+    showP1: "Season 1 finale, \"eps1.9_zer0-day.avi\". fsociety executes the attack the whole season has been building toward: E Corp's financial records are encrypted and the recovery keys are thrown away, leaving the data unrecoverable. With its digital records gone, E Corp is reduced to shipping paper banking records across the country to rebuild by hand.",
+    showP2: "The finale then reveals the key was not actually destroyed, a detail that reframes the whole attack. In this lab you play it straight: encryption followed by key destruction is a wiper, not ransomware, because there is no way back.",
     labHead: "What you will do here",
     labIntro: "You play the wiper step by step on a scratch directory, records/. Each command is one technical move behind the attack:",
     labSteps: [
-      ["ls", "Inspect the scratch records — two files, a.txt and b.txt, in plaintext and no key.bin yet."],
+      ["ls", "Inspect the scratch records, two files, a.txt and b.txt, in plaintext and no key.bin yet."],
       ["encrypt", "Encrypt both files but keep the key in records/key.bin. Recovery is still possible while the key exists (T1486)."],
       ["recover", "Optional: decrypt with records/key.bin. This only works while the key still exists."],
-      ["destroy-key", "Encrypt if needed and shred the key — the data is now unrecoverable. That is the wiper."],
+      ["destroy-key", "Encrypt if needed and shred the key, the data is now unrecoverable. That is the wiper."],
       ["check", "Verify the flag: records encrypted and key.bin gone."],
     ],
     labOutro: "reset restores the pristine plaintext scratch disk. The local Python lab lives in lab/zer0-day/wiper.py in hellofriend.",
@@ -50,7 +50,7 @@ const copy = {
       ["Destroy the key", "destroy-key"],
       ["Verify the flag", "check"],
     ],
-    boot1: "Interactive simulator — no Docker required.",
+    boot1: "Interactive simulator. No Docker required.",
     boot2: 'Type "help" for commands. Goal: encrypt the records, destroy the key, then check.',
     quickLabel: "quick:",
     btnReset: "reset",
@@ -66,7 +66,7 @@ const copy = {
       [
         "02 / real crypto",
         "XOR is just the demo",
-        "The local lab XORs each file with a random key so you can see the mechanics; real ransomware and wipers use AES or ChaCha. NotPetya (2017) showed the shape at scale — it displayed a ransom note while making decryption impossible, and KillDisk demanded a ransom without keeping a key at all.",
+        "The local lab XORs each file with a random key so you can see the mechanics; real ransomware and wipers use AES or ChaCha. NotPetya (2017) showed the shape at scale, it displayed a ransom note while making decryption impossible, and KillDisk demanded a ransom without keeping a key at all.",
       ],
       [
         "03 / detection & defense",
@@ -79,19 +79,19 @@ const copy = {
     disclaimer: "This page is an educational simulation. The local lab touches only the scratch directory you point it at; never run destructive tooling against systems or data you do not own.",
   },
   tr: {
-    lead: "5/9 wiper'ını doğrudan burada çalıştır. Scratch kayıtları şifrele, anahtarı sakla ve sonra yok et, kurtarmayı dene ve flag'i doğrula. Kurulum yok, Python yok — scratch disk tarayıcında simüle edilir.",
+    lead: "5/9 wiper'ını doğrudan burada çalıştır. Scratch kayıtları şifrele, anahtarı sakla ve sonra yok et, kurtarmayı dene ve flag'i doğrula. Kurulum yok, Python yok, scratch disk tarayıcında simüle edilir.",
     bar: "attacker@fsociety · etkileşimli (simülasyon)",
     briefAria: "Senaryo özeti",
     showHead: "Dizide nerede geçiyor?",
-    showP1: "1. sezon finali — \"eps1.9_zer0-day.avi\". fsociety bütün sezonun hazırlandığı saldırıyı çalıştırır: E Corp'un mali kayıtları şifrelenir ve kurtarma anahtarları atılır; veri kurtarılamaz hale gelir. Dijital kayıtları gidince E Corp, kağıt banka kayıtlarını ülke çapında taşıyıp işi elle yeniden kurmak zorunda kalır.",
-    showP2: "Final sonunda anahtarın aslında yok edilmediğini açıklar — bu detay tüm saldırıyı yeniden çerçeveler. Bu lab'ta işi düz oynuyorsun: şifreleme ardından anahtarın yok edilmesi bir wiper'dır, fidye yazılımı değil; çünkü geri dönüş yolu yoktur.",
+    showP1: "1. sezon finali, \"eps1.9_zer0-day.avi\". fsociety bütün sezonun hazırlandığı saldırıyı çalıştırır: E Corp'un mali kayıtları şifrelenir ve kurtarma anahtarları atılır; veri kurtarılamaz hale gelir. Dijital kayıtları gidince E Corp, kağıt banka kayıtlarını ülke çapında taşıyıp işi elle yeniden kurmak zorunda kalır.",
+    showP2: "Final sonunda anahtarın aslında yok edilmediğini açıklar, bu detay tüm saldırıyı yeniden çerçeveler. Bu lab'ta işi düz oynuyorsun: şifreleme ardından anahtarın yok edilmesi bir wiper'dır, fidye yazılımı değil; çünkü geri dönüş yolu yoktur.",
     labHead: "Burada ne yapacaksın?",
     labIntro: "Wiper'ı scratch bir dizin olan records/ üzerinde adım adım sen oynuyorsun. Her komut saldırının arkasındaki bir teknik hamle:",
     labSteps: [
-      ["ls", "Scratch kayıtları incele — iki dosya, a.txt ve b.txt, düz metin ve henüz key.bin yok."],
+      ["ls", "Scratch kayıtları incele, iki dosya, a.txt ve b.txt, düz metin ve henüz key.bin yok."],
       ["encrypt", "İki dosyayı da şifrele ama anahtarı records/key.bin içinde sakla. Anahtar var olduğu sürece kurtarma hâlâ mümkün (T1486)."],
       ["recover", "İsteğe bağlı: records/key.bin ile çöz. Bu yalnızca anahtar hâlâ yerindeyken çalışır."],
-      ["destroy-key", "Gerekirse şifrele ve anahtarı yok et — veri artık kurtarılamaz. Wiper budur."],
+      ["destroy-key", "Gerekirse şifrele ve anahtarı yok et, veri artık kurtarılamaz. Wiper budur."],
       ["check", "Flag'i doğrula: kayıtlar şifreli ve key.bin yok."],
     ],
     labOutro: "reset scratch diski tertemiz düz metin haline döndürür. Yerel Python lab'ı hellofriend deposunda lab/zer0-day/wiper.py içinde.",
@@ -122,7 +122,7 @@ const copy = {
       ["Anahtarı yok et", "destroy-key"],
       ["Flag'i doğrula", "check"],
     ],
-    boot1: "Etkileşimli simülatör — Docker gerekmez.",
+    boot1: "Etkileşimli simülatör (Docker gerekmez).",
     boot2: 'Komutlar için "help" yaz. Hedef: kayıtları şifrele, anahtarı yok et, sonra check.',
     quickLabel: "hızlı:",
     btnReset: "sıfırla",
@@ -138,7 +138,7 @@ const copy = {
       [
         "02 / gerçek kripto",
         "XOR yalnızca gösterim",
-        "Yerel lab, mekaniği görün diye her dosyayı rastgele bir anahtarla XOR'lar; gerçek fidye yazılımları ve wiper'lar AES veya ChaCha kullanır. NotPetya (2017) bunu ölçekte gösterdi — şifre çözmeyi imkânsız kılıp fidye notu gösterdi; KillDisk ise hiç anahtar saklamadan fidye istedi.",
+        "Yerel lab, mekaniği görün diye her dosyayı rastgele bir anahtarla XOR'lar; gerçek fidye yazılımları ve wiper'lar AES veya ChaCha kullanır. NotPetya (2017) bunu ölçekte gösterdi, şifre çözmeyi imkânsız kılıp fidye notu gösterdi; KillDisk ise hiç anahtar saklamadan fidye istedi.",
       ],
       [
         "03 / tespit ve savunma",
@@ -293,7 +293,7 @@ const scriptStrings = {
 <span class="cmd">$</span> echo "ledger" &gt; records/b.txt
 <span class="cmd">$</span> python3 wiper.py records --destroy-key
 <span class="out">[*] encrypted 2 files in records
-[*] destroying key — data is now unrecoverable
+[*] destroying key: data is now unrecoverable
 [+] done. 2 files affected.</span>
 
 <span class="cmd">$</span> ls records
@@ -321,7 +321,7 @@ const scriptStrings = {
     i18nEl?.textContent
       ? JSON.parse(i18nEl.textContent)
       : {
-          boot1: "Interactive simulator — no Docker required.",
+          boot1: "Interactive simulator. No Docker required.",
           boot2: 'Type "help" for commands. Goal: encrypt the records, destroy the key, then check.',
           plaintext: "plaintext",
           encrypted: "encrypted",
@@ -418,7 +418,7 @@ const scriptStrings = {
         ? t.keyShredded
         : t.keyAbsent;
     const keyDead = !state.keyPresent && state.steps.destroyKey;
-    const keyPreview = state.keyPresent ? "records/key.bin" : "—";
+    const keyPreview = state.keyPresent ? "records/key.bin" : "-";
     filesEl.appendChild(fileRow("key.bin", keyState, keyPreview, keyDead));
 
     $("w-recoverable").textContent = recoverable(state) ? t.yes : t.no;

@@ -2,7 +2,7 @@
 
 An isolated, self-contained simulation of the "409 Conflict" heist: account
 takeover and payment fraud against a mock bank ledger. No containers, no
-network — everything runs on the local files in this directory.
+network, everything runs on the local files in this directory.
 
 ```
 attacker ──►  Cyprus National Bank (ledger.json + sms/ OTP inbox)
@@ -12,7 +12,7 @@ attacker ──►  Cyprus National Bank (ledger.json + sms/ OTP inbox)
 ## Objective
 
 Drain every Deus Group account into the fsociety beneficiary account and lock
-the owners out, by intercepting the bank's 2FA codes — then verify.
+the owners out, by intercepting the bank's 2FA codes, then verify.
 
 ## Map
 
@@ -34,7 +34,7 @@ cd lab/deus-group
 # 1) perform the attack
 python3 attacker.py
 
-# 2) verify — prints the flag on success
+# 2) verify, prints the flag on success
 python3 check.py
 
 # 3) (optional) reset for another run
@@ -46,13 +46,13 @@ On success `check.py` prints `FSOCIETY{deus_funds_diverted}`.
 ## What this demonstrates
 
 - The bank's only check on a transfer is a one-time code "delivered" to the
-  account owner's phone — a file the attacker can read, just as the show's
+  account owner's phone, a file the attacker can read, just as the show's
   interception lets Darlene read the members' 2FA codes (**T1111**, CWE-294).
 - The forged payment instruction changes the beneficiary, the amount, and the
-  timing (off-hours, Christmas) — **T1565** data manipulation.
+  timing (off-hours, Christmas), **T1565** data manipulation.
 - The funds move because the bank never independently verifies the instruction
-  came from the owner — CWE-345.
-- The attacker finishes by locking the owners out — **T1531** account access
+  came from the owner, CWE-345.
+- The attacker finishes by locking the owners out, **T1531** account access
   removal.
 
 Inspect `payments.log` after a run: every line is a transfer a defender could
@@ -61,11 +61,11 @@ forged payment cannot hide (high value, new beneficiary, off-hours).
 
 ## Detection
 
-- `detections/wire-fraud.yml` — Sigma rule for anomalous wire transfers.
+- `detections/wire-fraud.yml`, Sigma rule for anomalous wire transfers.
 
 ## Debrief
 
-1. Which single defense defeats the interception in step 4 — and why is it
+1. Which single defense defeats the interception in step 4, and why is it
    *not* a stronger password?
 2. What does the off-hours / holiday timestamp tell a fraud analyst that the
    amount alone does not?

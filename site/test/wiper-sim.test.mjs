@@ -58,7 +58,7 @@ test("encrypt keeps the key, marks encrypt, and recover works while the key exis
   assert.ok(ls.lines.some((l) => l.includes("key.bin") && l.includes("present")));
 
   const rec = runCommand("recover", enc.state);
-  assert.ok(rec.lines.includes("[+] decrypted 2 files with records/key.bin — data recovered"));
+  assert.ok(rec.lines.includes("[+] decrypted 2 files with records/key.bin, data recovered"));
   assert.equal(rec.state.files.every((f) => !f.encrypted), true);
   assert.equal(rec.state.keyPresent, true);
   assert.equal(recoverable(rec.state), true);
@@ -74,7 +74,7 @@ test("python3 wiper.py records alias encrypts and keeps the key", () => {
 
 test("recover on plaintext files reports nothing to recover", () => {
   const res = runCommand("recover", createInitialState());
-  assert.ok(res.lines.includes("[-] nothing to recover — files are already plaintext"));
+  assert.ok(res.lines.includes("[-] nothing to recover, files are already plaintext"));
   assert.equal(res.state.files.every((f) => !f.encrypted), true);
 });
 
@@ -89,13 +89,13 @@ test("destroy-key after encrypt destroys the key, makes recovery impossible, and
   assert.equal(unrecoverable(dest.state), true);
   // already encrypted: only destroying + done lines
   assert.deepEqual(dest.lines, [
-    "[*] destroying key — data is now unrecoverable",
+    "[*] destroying key: data is now unrecoverable",
     "[+] done. 2 files affected.",
   ]);
 
   state = dest.state;
   const failed = runCommand("recover", state);
-  assert.ok(failed.lines.includes("[-] key.bin is gone — decryption is impossible (this is a wiper)"));
+  assert.ok(failed.lines.includes("[-] key.bin is gone: decryption is impossible (this is a wiper)"));
   assert.equal(failed.state.files.every((f) => f.encrypted), true);
 
   const chk = runCommand("check", state);
@@ -115,7 +115,7 @@ test("destroy-key directly encrypts first, destroys the key, and prints the full
   assert.equal(recoverable(res.state), false);
   assert.deepEqual(res.lines, [
     "[*] encrypted 2 files in records",
-    "[*] destroying key — data is now unrecoverable",
+    "[*] destroying key: data is now unrecoverable",
     "[+] done. 2 files affected.",
   ]);
 

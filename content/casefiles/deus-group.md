@@ -1,6 +1,6 @@
 ---
 title: "Deus Group: draining the 1% of the 1%"
-description: "How fsociety emptied the Deus Group's accounts at Cyprus National Bank — phone numbers matched to accounts, 2FA codes intercepted, funds drained — and the real-world shape of it: account takeover feeding payment fraud, with the Bangladesh Bank SWIFT heist as the canonical precedent."
+description: "How fsociety emptied the Deus Group's accounts at Cyprus National Bank, phone numbers matched to accounts, 2FA codes intercepted, funds drained, and the real-world shape of it: account takeover feeding payment fraud, with the Bangladesh Bank SWIFT heist as the canonical precedent."
 season: 4
 episode: "409 Conflict"
 date: 2026-12-03
@@ -12,15 +12,15 @@ attack: ["T1566", "T1078", "T1111", "T1105", "T1565", "T1531"]
 cwe: ["CWE-294", "CWE-345"]
 ---
 
-**TL;DR** — Elliot and Darlene rob the Deus Group — the clandestine cabal of
-billionaires who sit above E Corp and the Dark Army — by matching the members'
+**TL;DR**, Elliot and Darlene rob the Deus Group, the clandestine cabal of
+billionaires who sit above E Corp and the Dark Army, by matching the members'
 phone numbers to their bank accounts, intercepting the 2FA codes, and draining
 the lot. In the real world that is account takeover feeding payment fraud: the
 Bangladesh Bank SWIFT heist moved $81 million out the same door.
 
 ## The scene
 
-The Deus Group is the secret club at the top of *Mr. Robot*'s world — the
+The Deus Group is the secret club at the top of *Mr. Robot*'s world, the
 "1% of the 1%" who, the show argues, quietly run the global economy [3]. Their
 wealth sits in accounts at Cyprus National Bank. In "409 Conflict" (season 4,
 episode 9), Elliot and Darlene set out to rob all of them at once [1][4][5].
@@ -35,11 +35,11 @@ authentication (2FA) code texted to the member's phone; Darlene's script grabs
 the codes and completes the transfers before anyone can react [1][4][5].
 
 The attack lands in "410 Gone": the hack is done, and Darlene redistributes the
-stolen money into every E-Coin account — "the biggest redistribution of wealth
+stolen money into every E-Coin account, "the biggest redistribution of wealth
 in the history of mankind" [2][3].
 
 The detail worth noticing: the show's theft is not an exotic exploit. It is
-account takeover — legitimate account identifiers (phone numbers) paired with a
+account takeover, legitimate account identifiers (phone numbers) paired with a
 second factor (the SMS code) that the attacker can intercept. The vulnerability
 is the authentication channel, not the math.
 
@@ -59,11 +59,11 @@ carries it. ATT&CK states it plainly: "It is common for one-time codes to be
 sent via out-of-band communications (email, SMS). If the device and/or service
 is not secured, then it may be vulnerable to interception" [12]. NIST's
 digital-identity guidance restricts SMS/PSTN as a second factor for exactly
-this reason — the number can be redirected or the message intercepted [18].
+this reason, the number can be redirected or the message intercepted [18].
 
 **Payment fraud / data manipulation (T1565).** The point of the access is to
-alter the payment instruction — change the beneficiary, the amount, the timing
-— so the money moves to the attacker [14]. This is the "impact" step, and the
+alter the payment instruction, change the beneficiary, the amount, the timing
+, so the money moves to the attacker [14]. This is the "impact" step, and the
 one a fraud analyst actually sees.
 
 The underlying weaknesses have IDs too. Capturing a one-time code and replaying
@@ -76,16 +76,16 @@ CWE-345, insufficient verification of data authenticity [17].
 The Deus Group heist is fiction, but its real-world shape was demonstrated a
 few years before season 4 aired.
 
-In February 2016, attackers reached Bangladesh Bank's SWIFT terminal — the
+In February 2016, attackers reached Bangladesh Bank's SWIFT terminal, the
 software a central bank uses to send payment messages over the global SWIFT
-network — and issued fraudulent transfer instructions against the bank's
+network, and issued fraudulent transfer instructions against the bank's
 account at the Federal Reserve Bank of New York [6][8]. They attempted nearly
 $1 billion and moved about $81 million to accounts in the Philippines and Sri
 Lanka before the fraud was caught [7][8][9].
 
 The entry was social engineering: U.S. authorities describe the attackers
 compromising the bank's network "via spear phishing emails targeting bank
-employees" [9] — phishing, T1566 [10]. The tooling was dropped onto the payment
+employees" [9], phishing, T1566 [10]. The tooling was dropped onto the payment
 path: malware that monitored and altered the SWIFT client's transaction records
 and deleted confirmation messages to hide the transfers, an instance of ingress
 tool transfer, T1105 [6][13]. The money moved because the forged payment
@@ -98,20 +98,20 @@ the institution's verification failed to catch it.
 
 ## Attack chain
 
-The lab reproduces the chain in an isolated, local simulation — no network:
+The lab reproduces the chain in an isolated, local simulation, no network:
 
-1. **Reconnaissance** — enumerate the Deus Group accounts and their phone
+1. **Reconnaissance**, enumerate the Deus Group accounts and their phone
    numbers (the captured numbers).
-2. **Account takeover (T1078)** — match each number to its Cyprus National Bank
+2. **Account takeover (T1078)**, match each number to its Cyprus National Bank
    account [11].
-3. **Initiate the tampered transfer (T1565)** — a payment instruction with a
+3. **Initiate the tampered transfer (T1565)**, a payment instruction with a
    new beneficiary, a large amount, and an off-hours timestamp [14].
-4. **Intercept the 2FA code (T1111, CWE-294)** — read the one-time code the
+4. **Intercept the 2FA code (T1111, CWE-294)**, read the one-time code the
    "bank" delivers, exactly as the show's script grabs the members' codes
    [12][16].
-5. **Complete the transfer** — the bank accepts the code (CWE-345) and moves
+5. **Complete the transfer**, the bank accepts the code (CWE-345) and moves
    the funds [17].
-6. **Account access removal (T1531)** — lock the owners out so the theft cannot
+6. **Account access removal (T1531)**, lock the owners out so the theft cannot
    be reversed [15].
 
 ```bash
@@ -128,9 +128,9 @@ The bank should have seen the fraud in its own logs. The lab writes an audit
 line per transfer and ships a Sigma rule, `detections/wire-fraud.yml`, that
 flags the three signals a forged payment cannot hide:
 
-- **Amount** — an unusually large transfer, above a threshold.
-- **New beneficiary** — a beneficiary not on the account's pre-approved list.
-- **Off-hours / holiday** — a transfer timestamped outside business hours, or
+- **Amount**, an unusually large transfer, above a threshold.
+- **New beneficiary**, a beneficiary not on the account's pre-approved list.
+- **Off-hours / holiday**, a transfer timestamped outside business hours, or
   against a weekend.
 
 This is precisely where Bangladesh Bank failed: the New York Fed initially
@@ -139,18 +139,18 @@ resubmission, and the bank's own reconciliation was delayed by a holiday [7].
 
 ## Defense
 
-1. **Verify payment authenticity out-of-band and independently** — a second,
+1. **Verify payment authenticity out-of-band and independently**, a second,
    human channel for high-value transfers (callback verification, dual
    approval) that the attacker's interception cannot satisfy (CWE-345) [17].
-2. **Retire SMS/voice as a second factor** — move to phishing-resistant factors
+2. **Retire SMS/voice as a second factor**, move to phishing-resistant factors
    (hardware keys, passkeys) that cannot be intercepted or relayed [18]. If SMS
    must remain, treat its use as an anomaly in itself.
-3. **Payment screening** — amount thresholds, beneficiary allow-lists, and
+3. **Payment screening**, amount thresholds, beneficiary allow-lists, and
    off-hours holds, with human review above the threshold.
-4. **Reconcile fast, and against a second copy** — Bangladesh Bank's loss was
+4. **Reconcile fast, and against a second copy**, Bangladesh Bank's loss was
    compounded by a delayed, single-copy reconciliation that the malware had
    already altered [6].
-5. **Detect account access removal (T1531)** — alert on mass credential
+5. **Detect account access removal (T1531)**, alert on mass credential
    changes, lockouts, and device re-registration [15].
 
 > This material is educational and runs only on the local files in this lab.
@@ -176,18 +176,18 @@ resubmission, and the bank's own reconciliation was delayed by a holiday [7].
    https://www.justice.gov/d9/press-releases/attachments/2021/02/17/dprk_hacking_-_indictment_0_0.pdf (accessed 2026-12-03)
 9. CISA, "Guidance on the North Korean Cyber Threat" (DPRK Cyber Threat
    Advisory). https://www.cisa.gov/sites/default/files/2020-04/DPRK_Cyber_Threat_Advisory_04152020_S508C.pdf (accessed 2026-12-03)
-10. MITRE ATT&CK, "T1566 — Phishing." https://attack.mitre.org/techniques/T1566/ (accessed 2026-12-03)
-11. MITRE ATT&CK, "T1078 — Valid Accounts." https://attack.mitre.org/techniques/T1078/ (accessed 2026-12-03)
-12. MITRE ATT&CK, "T1111 — Multi-Factor Authentication Interception."
+10. MITRE ATT&CK, "T1566, Phishing." https://attack.mitre.org/techniques/T1566/ (accessed 2026-12-03)
+11. MITRE ATT&CK, "T1078, Valid Accounts." https://attack.mitre.org/techniques/T1078/ (accessed 2026-12-03)
+12. MITRE ATT&CK, "T1111, Multi-Factor Authentication Interception."
     https://attack.mitre.org/techniques/T1111/ (accessed 2026-12-03)
-13. MITRE ATT&CK, "T1105 — Ingress Tool Transfer." https://attack.mitre.org/techniques/T1105/ (accessed 2026-12-03)
-14. MITRE ATT&CK, "T1565 — Data Manipulation." https://attack.mitre.org/techniques/T1565/ (accessed 2026-12-03)
-15. MITRE ATT&CK, "T1531 — Account Access Removal." https://attack.mitre.org/techniques/T1531/ (accessed 2026-12-03)
-16. MITRE CWE, "CWE-294 — Authentication Bypass by Capture-replay."
+13. MITRE ATT&CK, "T1105, Ingress Tool Transfer." https://attack.mitre.org/techniques/T1105/ (accessed 2026-12-03)
+14. MITRE ATT&CK, "T1565, Data Manipulation." https://attack.mitre.org/techniques/T1565/ (accessed 2026-12-03)
+15. MITRE ATT&CK, "T1531, Account Access Removal." https://attack.mitre.org/techniques/T1531/ (accessed 2026-12-03)
+16. MITRE CWE, "CWE-294, Authentication Bypass by Capture-replay."
     https://cwe.mitre.org/data/definitions/294.html (accessed 2026-12-03)
-17. MITRE CWE, "CWE-345 — Insufficient Verification of Data Authenticity."
+17. MITRE CWE, "CWE-345, Insufficient Verification of Data Authenticity."
     https://cwe.mitre.org/data/definitions/345.html (accessed 2026-12-03)
-18. NIST, "SP 800-63B — Digital Identity Guidelines: Authentication and
+18. NIST, "SP 800-63B, Digital Identity Guidelines: Authentication and
     Authenticator Management." https://pages.nist.gov/800-63-4/sp800-63b.html (accessed 2026-12-03)
 
 ## Verification

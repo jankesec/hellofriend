@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deus Group lab — restore the pristine ledger so the lab can be re-run."""
+"""Deus Group lab, restore the pristine ledger so the lab can be re-run."""
 import json
 import shutil
 import sys

@@ -12,7 +12,7 @@ attack: ["T0836", "T0846"]
 cwe: ["CWE-306"]
 ---
 
-**TL;DR** — fsociety targets Steel Mountain, E Corp's data-storage facility,
+**TL;DR**, fsociety targets Steel Mountain, E Corp's data-storage facility,
 not by attacking the data directly but by reaching the building's climate
 control to destroy the tape backups. In the real world that is a
 building-automation attack: reach a Modbus or BACnet controller and write to
@@ -25,7 +25,7 @@ magnetic tape backups. Elliot's plan is to splice a Raspberry Pi into the
 thermostat's network lines and push it through the wall, then use it to reach
 the climate-control system and raise the temperature to destroy the tapes
 [1][2][4]. To get inside, he exploits Bill Harper, a Steel Mountain sales
-associate, with a pretext — a social-engineering step that, in the episode,
+associate, with a pretext, a social-engineering step that, in the episode,
 turns out to be the weak point of the whole plan [3].
 
 The detail worth noticing: the show does not present a firewall exploit. It
@@ -38,7 +38,7 @@ trusting.
 The system the scene gestures at is a Building Management System (BMS) or
 Building Automation System (BAS). Hospitals, hotels, offices, and data centers
 run them to control HVAC, lighting, and access. They speak industrial
-protocols — most commonly **Modbus** and **BACnet**.
+protocols, most commonly **Modbus** and **BACnet**.
 
 Modbus was designed in 1979 for serial links and has no concept of
 authentication, encryption, or sessions [5]. Moving it onto TCP did not add
@@ -60,12 +60,12 @@ stops, the pressure rises.
 
 The lab reproduces the same chain in an isolated network:
 
-1. **Reconnaissance** — connect to the `plc` target on 502/tcp
+1. **Reconnaissance**, connect to the `plc` target on 502/tcp
    (ATT&CK [T0846], Discovery).
-2. **Map the registers** — confirm holding register 0 is the setpoint.
-3. **Write** — move the setpoint from 22.0 °C to 32.0 °C and cut the fan
+2. **Map the registers**, confirm holding register 0 is the setpoint.
+3. **Write**, move the setpoint from 22.0 °C to 32.0 °C and cut the fan
    (ATT&CK [T0836], Impair Process Control).
-4. **Verify** — read the register and coil back.
+4. **Verify**, read the register and coil back.
 
 ```bash
 cd lab/steel-mountain
@@ -106,11 +106,11 @@ Suricata signatures for Modbus write functions, both under `detections/`.
 
 1. **Segment** the BMS from the IT network and keep it off the internet.
    Remote access, when required, goes through VPN + MFA + a jump host.
-2. **Read-only integration** — monitoring systems never need write access.
+2. **Read-only integration**, monitoring systems never need write access.
    Where writes are unavoidable, restrict the path.
-3. **Change control** — approval, an operating-hours window, and alarms for
+3. **Change control**, approval, an operating-hours window, and alarms for
    setpoint and mode changes.
-4. **Inventory** — know which device speaks which protocol and which registers
+4. **Inventory**, know which device speaks which protocol and which registers
    are writable. An unknown device is an unauditable device.
 
 > This lab is for authorized, isolated, local use only. Accessing a real

@@ -95,7 +95,7 @@ const helpLines = [
 
 function encryptLines(withHint: boolean): string[] {
   const lines = ["[*] encrypted 2 files in records", "[*] key saved to records/key.bin"];
-  if (withHint) lines.push('hint: recovery is possible while the key exists — try "recover"');
+  if (withHint) lines.push('hint: recovery is possible while the key exists, try "recover"');
   return lines;
 }
 
@@ -103,7 +103,7 @@ function doEncrypt(state: WiperState): WiperResult {
   const next = clone(state);
   if (recordsEncrypted(state) && !state.keyPresent) {
     return {
-      lines: ["[-] records/ is already encrypted and key.bin is gone — encrypting again cannot bring the plaintext back"],
+      lines: ["[-] records/ is already encrypted and key.bin is gone, encrypting again cannot bring the plaintext back"],
       state: next,
     };
   }
@@ -123,7 +123,7 @@ function doDestroyKey(state: WiperState): WiperResult {
   next.steps.encrypt = true;
   next.keyPresent = false;
   next.steps.destroyKey = true;
-  lines.push("[*] destroying key — data is now unrecoverable");
+  lines.push("[*] destroying key: data is now unrecoverable");
   lines.push("[+] done. 2 files affected.");
   return { lines, state: next };
 }
@@ -133,18 +133,18 @@ function doRecover(state: WiperState): WiperResult {
   if (state.keyPresent) {
     for (const f of next.files) f.encrypted = false;
     return {
-      lines: ["[+] decrypted 2 files with records/key.bin — data recovered"],
+      lines: ["[+] decrypted 2 files with records/key.bin, data recovered"],
       state: next,
     };
   }
   if (!recordsEncrypted(state)) {
     return {
-      lines: ["[-] nothing to recover — files are already plaintext"],
+      lines: ["[-] nothing to recover, files are already plaintext"],
       state: next,
     };
   }
   return {
-    lines: ["[-] key.bin is gone — decryption is impossible (this is a wiper)"],
+    lines: ["[-] key.bin is gone: decryption is impossible (this is a wiper)"],
     state: next,
   };
 }

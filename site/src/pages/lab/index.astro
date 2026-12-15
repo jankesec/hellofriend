@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import Base from "../../layouts/Base.astro";
 import data from "../../../../data/episodes.json";
 
-// Scanned from the repository at build time — no lab list is hardcoded.
+// Scanned from the repository at build time, no lab list is hardcoded.
 const LAB_ROOT = fileURLToPath(new URL("../../../../lab", import.meta.url));
 
 const tidy = (s: string) =>
@@ -57,7 +57,7 @@ const labs: LabEntry[] = fs.existsSync(LAB_ROOT)
 
         const heading = lines.find((l) => /^#\s+\S/.test(l)) ?? "";
         const name =
-          tidy(heading.replace(/^#\s+/, "").split(" — ")[0]).replace(/\s+lab$/i, "") ||
+          tidy(heading.replace(/^#\s+/, "").split(", ")[0]).replace(/\s+lab$/i, "") ||
           (ep?.title ?? id);
 
         const difficultyLine = lines.find((l) =>
@@ -114,7 +114,7 @@ const firstContainer = labs.find((l) => l.compose) ?? labs[0];
 
   <div class="actions">
     <a class="btn primary" href="/lab/steel-mountain/">
-      Steel Mountain — start here →
+      Steel Mountain, start here →
     </a>
     <a class="btn" href="/tr/lab/steel-mountain/">Türkçe</a>
     <a class="btn" href="/lab/deus-group/">Deus Group</a>

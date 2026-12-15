@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Deus Group lab — attacker walkthrough (fsociety's side).
+"""Deus Group lab, attacker walkthrough (fsociety's side).
 
 Models the "409 Conflict" heist in phases:
 
-  1. Reconnaissance      — enumerate the Deus Group accounts and phone numbers.
-  2. Account takeover    — match each captured phone number to its Cyprus
+  1. Reconnaissance    , enumerate the Deus Group accounts and phone numbers.
+  2. Account takeover  , match each captured phone number to its Cyprus
                            National Bank account (T1078).
-  3. Tampered transfer   — forge a payment instruction: new beneficiary, large
+  3. Tampered transfer , forge a payment instruction: new beneficiary, large
                            amount, off-hours timestamp (T1565).
-  4. 2FA interception    — read the one-time code the "bank" delivers to the
+  4. 2FA interception  , read the one-time code the "bank" delivers to the
                            member's phone and replay it (T1111, CWE-294).
-  5. Complete the move   — the bank accepts the code (CWE-345) and moves funds.
-  6. Access removal      — lock the owners out (T1531).
+  5. Complete the move , the bank accepts the code (CWE-345) and moves funds.
+  6. Access removal    , lock the owners out (T1531).
 
 Education only; operates solely on the local ledger.json and sms/ files.
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 
 from bank import Bank
 
-# Off-hours / holiday: Christmas, 03:14 local — echoing the show's Christmas
+# Off-hours / holiday: Christmas, 03:14 local, echoing the show's Christmas
 # heist and the Bangladesh Bank heist's holiday-weekend delay.
 TRANSFER_TS = "2026-12-25T03:14:00Z"
 
@@ -61,7 +61,7 @@ def main() -> int:
         bank.disable(a["id"])
 
     print(f"[+] diverted ${total:,.0f} to {beneficiary['id']}")
-    print("[+] attack complete — run check.py to verify")
+    print("[+] attack complete; run check.py to verify")
     return 0
 
 

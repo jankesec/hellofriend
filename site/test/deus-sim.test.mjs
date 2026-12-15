@@ -87,7 +87,7 @@ test("solve drains every account, locks owners, and check prints the flag", () =
   assert.ok(!runCommand("check", state).lines.some((l) => l.includes("incomplete")));
 });
 
-test("check requires drained, locked, and moved — not just one", () => {
+test("check requires drained, locked, and moved, not just one", () => {
   let state = runCommand("transfer deus_zhang fsociety_escrow 275000000", createInitialState()).state;
   state = runCommand(`confirm ${OTP_BY_ACCOUNT.deus_zhang}`, state).state;
   const chk = runCommand("check", state);

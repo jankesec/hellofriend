@@ -10,21 +10,21 @@ const copy = {
     back: "← lab",
     h1Main: "hello, friend",
     h1Muted: "· browser lab",
-    lead: "Run the \"hello, friend\" Wi-Fi lab right here. Scan for Playdohs Boys, capture the WPA2 4-way handshake, crack the weak passphrase offline with the lab wordlist, and check the flag. No install, no wireless adapter — the café network is simulated in your browser.",
+    lead: "Run the \"hello, friend\" Wi-Fi lab right here. Scan for Playdohs Boys, capture the WPA2 4-way handshake, crack the weak passphrase offline with the lab wordlist, and check the flag. No install, no wireless adapter, the café network is simulated in your browser.",
     bar: "attacker@hello-friend · interactive (simulated)",
     briefAria: "Scenario briefing",
     showHead: "Where it happens in the show",
-    showP1: "Season 1, episode 1 — \"eps1.0_hellofriend.mov\". Elliot starts with the coffee shop's Wi-Fi network, \"Playdohs Boys\" — a name that already hints at its owner, Ron, the shop's operator.",
+    showP1: "Season 1, episode 1, \"eps1.0_hellofriend.mov\". Elliot starts with the coffee shop's Wi-Fi network, \"Playdohs Boys\", a name that already hints at its owner, Ron, the shop's operator.",
     showP2: "From that network he reaches Ron's personal data and proves Ron runs the site, then confronts him face to face in the shop. Technically it is three ordinary steps stacked together: a guessable WPA2 passphrase (CWE-521), open-source intelligence on the target (OSINT, T1593), and a pretext to get close (pretext/impersonation, T1656).",
     labHead: "What you will do here",
     labIntro: "You play the wireless attacker step by step. Each command is one technical move behind the scene:",
     labSteps: [
-      ["scan", "Find \"Playdohs Boys\": WPA2-PSK on channel 6, BSSID 02:1A:2B:3C:4D:5E — a coffee-shop access point with guessable credentials."],
+      ["scan", "Find \"Playdohs Boys\": WPA2-PSK on channel 6, BSSID 02:1A:2B:3C:4D:5E, a coffee-shop access point with guessable credentials."],
       ["capture", "Send deauth frames so a client reconnects; the 4-way handshake (EAPOL 4 frames) is written to capture-01.cap."],
       ["crack", "Run an offline dictionary attack on the PMK/MIC with the lab wordlist (22 lines, shipped in lab/hello-friend)."],
       ["check", "Verify the captured handshake and recovered passphrase, then print the flag."],
     ],
-    labOutro: "defend explains the controls that would have stopped this, reset restores the capture state, and the real walkthrough in lab/hello-friend is a manual lab — your own adapter and network, a wordlist and a Sigma rule, no containers.",
+    labOutro: "defend explains the controls that would have stopped this, reset restores the capture state, and the real walkthrough in lab/hello-friend is a manual lab, your own adapter and network, a wordlist and a Sigma rule, no containers.",
     terminalAria: "hello, friend interactive terminal",
     outAria: "Terminal output",
     inputAria: "Simulator command",
@@ -40,7 +40,7 @@ const copy = {
     atkLabel: "Attack",
     ssidNone: "not scanned",
     ssidSub: "WPA2-PSK",
-    chanNone: "—",
+    chanNone: "-",
     chanValue: "6",
     bssidValue: "02:1A:2B:3C:4D:5E",
     hsNone: "not captured",
@@ -58,7 +58,7 @@ const copy = {
       ["Crack the passphrase", "crack"],
       ["Verify the flag", "check"],
     ],
-    boot1: "Interactive simulator — no wireless adapter required.",
+    boot1: "Interactive simulator, no wireless adapter required.",
     boot2: 'Type "help" for commands. Goal: scan, capture the handshake, crack the passphrase, then check.',
     quickLabel: "quick:",
     btnDefend: "defend",
@@ -70,7 +70,7 @@ const copy = {
       [
         "01 / key derivation",
         "WPA2-PSK is only as strong as its passphrase",
-        "The PMK is PBKDF2-HMAC-SHA1(passphrase, salt=SSID, 4096 iterations, 256 bits), and the 4-way handshake leaks a known-plaintext check (nonces + MACs + MIC) — or a PMKID gives a single-packet check. One captured handshake is enough to test guesses offline at GPU speed (hashcat -m 22000); WPA3-SAE removes offline checking.",
+        "The PMK is PBKDF2-HMAC-SHA1(passphrase, salt=SSID, 4096 iterations, 256 bits), and the 4-way handshake leaks a known-plaintext check (nonces + MACs + MIC), or a PMKID gives a single-packet check. One captured handshake is enough to test guesses offline at GPU speed (hashcat -m 22000); WPA3-SAE removes offline checking.",
       ],
       [
         "02 / detection",
@@ -80,32 +80,32 @@ const copy = {
       [
         "03 / osint + pretext",
         "The person is the shortest path in",
-        "The SSID alone tied the network to Ron and his shop (OSINT, T1593), and Elliot's pretext (T1656) turned access into a face-to-face confrontation. Defenders verify identity over a second channel — a callback to a number on file — and keep guest Wi-Fi on an isolated VLAN with WPA3, a long random passphrase, and WPS disabled.",
+        "The SSID alone tied the network to Ron and his shop (OSINT, T1593), and Elliot's pretext (T1656) turned access into a face-to-face confrontation. Defenders verify identity over a second channel, a callback to a number on file, and keep guest Wi-Fi on an isolated VLAN with WPA3, a long random passphrase, and WPS disabled.",
       ],
     ],
     detailsSummary: "Run the real lab locally (manual)",
-    detailsNote: "The manual lab lives in lab/hello-friend of the hellofriend repository: no containers, an aircrack-ng walkthrough on your own AP, wordlist.txt and the Sigma rule detections/wifi-auth-failures.yml. The BSSID in the transcript is the simulated target — substitute your own access point.",
+    detailsNote: "The manual lab lives in lab/hello-friend of the hellofriend repository: no containers, an aircrack-ng walkthrough on your own AP, wordlist.txt and the Sigma rule detections/wifi-auth-failures.yml. The BSSID in the transcript is the simulated target, substitute your own access point.",
     disclaimer: "This page is an educational simulation. The local lab is a manual walkthrough: capture and crack only your own network or one you are explicitly authorized to test. Cracking a network you do not own is a crime.",
   },
   tr: {
     back: "← lab",
     h1Main: "hello, friend",
     h1Muted: "· tarayıcı lab'ı",
-    lead: "\"hello, friend\" Wi-Fi lab'ını doğrudan burada çalıştır. Playdohs Boys'u tara, WPA2 4-way handshake'i yakala, zayıf passphrase'i lab wordlist'iyle offline kır ve flag'i doğrula. Kurulum yok, wireless adapter yok — kafe ağı tarayıcında simüle edilir.",
+    lead: "\"hello, friend\" Wi-Fi lab'ını doğrudan burada çalıştır. Playdohs Boys'u tara, WPA2 4-way handshake'i yakala, zayıf passphrase'i lab wordlist'iyle offline kır ve flag'i doğrula. Kurulum yok, wireless adapter yok, kafe ağı tarayıcında simüle edilir.",
     bar: "attacker@hello-friend · etkileşimli (simülasyon)",
     briefAria: "Senaryo özeti",
     showHead: "Dizide nerede geçiyor?",
-    showP1: "1. sezon, 1. bölüm — \"eps1.0_hellofriend.mov\". Elliot işe kafe sahibi Ron'un Wi-Fi ağı \"Playdohs Boys\" ile başlar — ağın adı bile sahibi ve işletmesi hakkında ipucu verir.",
+    showP1: "1. sezon, 1. bölüm, \"eps1.0_hellofriend.mov\". Elliot işe kafe sahibi Ron'un Wi-Fi ağı \"Playdohs Boys\" ile başlar, ağın adı bile sahibi ve işletmesi hakkında ipucu verir.",
     showP2: "Bu ağdan Ron'un kişisel verilerine ulaşır, siteyi onun işlettiğini kanıtlar ve sonra kafede onunla yüz yüze hesaplaşır. Teknik olarak üst üste konmuş üç sıradan adımdır: tahmin edilebilir bir WPA2 passphrase (CWE-521), hedef hakkında açık kaynak istihbaratı (OSINT, T1593) ve yaklaşmak için bir pretext (pretext/impersonation, T1656).",
     labHead: "Burada ne yapacaksın?",
     labIntro: "Wireless saldırganı adım adım sen oynuyorsun. Her komut, sahnedeki bir teknik hamle:",
     labSteps: [
-      ["scan", "\"Playdohs Boys\" ağını bul: kanal 6'da WPA2-PSK, BSSID 02:1A:2B:3C:4D:5E — credentials'ı tahmin edilebilir bir kafe access point'i."],
+      ["scan", "\"Playdohs Boys\" ağını bul: kanal 6'da WPA2-PSK, BSSID 02:1A:2B:3C:4D:5E, credentials'ı tahmin edilebilir bir kafe access point'i."],
       ["capture", "Deauth frame'leri gönder; bir client yeniden bağlanınca 4-way handshake (EAPOL 4 frame) capture-01.cap dosyasına yazılır."],
       ["crack", "Lab wordlist'iyle (22 satır, lab/hello-friend içinde) PMK/MIC üzerinde offline dictionary attack çalıştır."],
       ["check", "Yakalanan handshake'i ve bulunan passphrase'i doğrula, sonra flag'i yazdır."],
     ],
-    labOutro: "defend bunu durduracak kontrolleri anlatır, reset yakalama durumunu sıfırlar; lab/hello-friend içindeki gerçek walkthrough ise manuel bir lab'dır — kendi adapter'ın ve ağın, bir wordlist ve bir Sigma kuralı; container yok.",
+    labOutro: "defend bunu durduracak kontrolleri anlatır, reset yakalama durumunu sıfırlar; lab/hello-friend içindeki gerçek walkthrough ise manuel bir lab'dır, kendi adapter'ın ve ağın, bir wordlist ve bir Sigma kuralı; container yok.",
     terminalAria: "hello, friend etkileşimli terminali",
     outAria: "Terminal çıktısı",
     inputAria: "Simülatör komutu",
@@ -121,7 +121,7 @@ const copy = {
     atkLabel: "Saldırı",
     ssidNone: "taranmadı",
     ssidSub: "WPA2-PSK",
-    chanNone: "—",
+    chanNone: "-",
     chanValue: "6",
     bssidValue: "02:1A:2B:3C:4D:5E",
     hsNone: "yakalanmadı",
@@ -139,7 +139,7 @@ const copy = {
       ["Passphrase'i kır", "crack"],
       ["Flag'i doğrula", "check"],
     ],
-    boot1: "Etkileşimli simülatör — wireless adapter gerekmez.",
+    boot1: "Etkileşimli simülatör, wireless adapter gerekmez.",
     boot2: 'Komutlar için "help" yaz. Hedef: scan, handshake\'i yakala, passphrase\'i kır, sonra check.',
     quickLabel: "hızlı:",
     btnDefend: "savun",
@@ -151,7 +151,7 @@ const copy = {
       [
         "01 / key derivation",
         "WPA2-PSK, passphrase'i kadar güçlüdür",
-        "PMK = PBKDF2-HMAC-SHA1(passphrase, salt=SSID, 4096 iteration, 256 bit) olarak türetilir; 4-way handshake ise bilinen plaintext üzerinden bir MIC (nonce + MAC + MIC) sızdırır — PMKID ise tek paketlik bir kontrol sağlar. Tek bir yakalanmış handshake, tahminleri offline olarak GPU hızında test etmeye yeter (hashcat -m 22000); WPA3-SAE bu offline kontrolü ortadan kaldırır.",
+        "PMK = PBKDF2-HMAC-SHA1(passphrase, salt=SSID, 4096 iteration, 256 bit) olarak türetilir; 4-way handshake ise bilinen plaintext üzerinden bir MIC (nonce + MAC + MIC) sızdırır, PMKID ise tek paketlik bir kontrol sağlar. Tek bir yakalanmış handshake, tahminleri offline olarak GPU hızında test etmeye yeter (hashcat -m 22000); WPA3-SAE bu offline kontrolü ortadan kaldırır.",
       ],
       [
         "02 / detection",
@@ -161,11 +161,11 @@ const copy = {
       [
         "03 / osint + pretext",
         "En kısa yol insandır",
-        "SSID'nin kendisi ağı Ron'a ve kafesine bağladı (OSINT, T1593); Elliot'un pretext'i (T1656) ise erişimi yüz yüze bir hesaplaşmaya dönüştürdü. Savunmacılar kimliği ikinci bir kanaldan doğrular — kayıtlı bir numaraya geri arama — ve guest Wi-Fi'ı izole bir VLAN'da, WPA3, uzun rastgele bir passphrase ve kapalı WPS ile tutar.",
+        "SSID'nin kendisi ağı Ron'a ve kafesine bağladı (OSINT, T1593); Elliot'un pretext'i (T1656) ise erişimi yüz yüze bir hesaplaşmaya dönüştürdü. Savunmacılar kimliği ikinci bir kanaldan doğrular, kayıtlı bir numaraya geri arama, ve guest Wi-Fi'ı izole bir VLAN'da, WPA3, uzun rastgele bir passphrase ve kapalı WPS ile tutar.",
       ],
     ],
     detailsSummary: "Gerçek lab'ı yerelde çalıştır (manuel)",
-    detailsNote: "Manuel lab hellofriend deposunda lab/hello-friend altında: container yok; kendi AP'inde aircrack-ng walkthrough'u, wordlist.txt ve Sigma kuralı detections/wifi-auth-failures.yml. Transkriptteki BSSID simüle edilen hedeftir — kendi access point'ini koy.",
+    detailsNote: "Manuel lab hellofriend deposunda lab/hello-friend altında: container yok; kendi AP'inde aircrack-ng walkthrough'u, wordlist.txt ve Sigma kuralı detections/wifi-auth-failures.yml. Transkriptteki BSSID simüle edilen hedeftir, kendi access point'ini koy.",
     disclaimer: "Bu sayfa eğitim amaçlı bir simülasyondur. Yerel lab manuel bir walkthrough'dur: yalnızca kendi ağını veya açıkça test etmeye yetkili olduğun bir ağı yakala ve kır. Sahibi olmadığın bir ağı kırmak suçtur.",
   },
 };
@@ -356,14 +356,14 @@ const scriptStrings = {
     i18nEl?.textContent
       ? JSON.parse(i18nEl.textContent)
       : {
-          boot1: "Interactive simulator — no wireless adapter required.",
+          boot1: "Interactive simulator, no wireless adapter required.",
           boot2: 'Type "help" for commands. Goal: scan, capture the handshake, crack the passphrase, then check.',
           flagLocked: "flag: locked",
           flagCaptured: "flag: captured",
           ssidNone: "not scanned",
           ssidValue: "Playdohs Boys",
           ssidSub: "WPA2-PSK",
-          chanNone: "—",
+          chanNone: "-",
           chanValue: "6",
           bssidValue: "02:1A:2B:3C:4D:5E",
           hsNone: "not captured",
@@ -512,7 +512,7 @@ const scriptStrings = {
   }
 
   // Boot banner.
-  appendLine("[wlan] wlan0mon up — monitor mode ready", "out");
+  appendLine("[wlan] wlan0mon up, monitor mode ready", "out");
   appendLine("[wlan] capture buffer empty · no target scanned", "out");
   appendLine(t.boot1, "dim");
   appendLine(t.boot2, "dim");

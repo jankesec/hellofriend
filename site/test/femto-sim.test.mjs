@@ -53,7 +53,7 @@ test("scan lists both GSM900 cells and the hint", () => {
     ),
   );
   assert.ok(
-    res.lines.some((l) => l.includes("inspect 42 and inspect 77777 — one of these is a rogue base station")),
+    res.lines.some((l) => l.includes("inspect 42 and inspect 77777, one of these is a rogue base station")),
   );
 
   const raw = runCommand("grgsm_scanner -b GSM900", createInitialState());
@@ -65,7 +65,7 @@ test("inspect and flag before scan are rejected", () => {
   const initial = createInitialState();
   const inspect = runCommand("inspect 42", initial);
   assert.ok(
-    inspect.lines[0].includes("scan first (passive receive only — grgsm_scanner -b GSM900)"),
+    inspect.lines[0].includes("scan first (passive receive only, grgsm_scanner -b GSM900)"),
   );
   assert.equal(inspect.state.inspected.legit, false);
   assert.equal(inspect.state.serving, null);
@@ -114,7 +114,7 @@ test("inspect 77777 prints rogue cell fields, four tells, and verdict; unknown c
   assert.ok(text.includes("likely rogue base station / IMSI catcher"));
 
   const unknown = runCommand("inspect 99", state);
-  assert.ok(unknown.lines[0].includes("no such cell — try inspect 42 or inspect 77777"));
+  assert.ok(unknown.lines[0].includes("no such cell, try inspect 42 or inspect 77777"));
   assert.equal(unknown.state.serving, "rogue");
 });
 
@@ -165,7 +165,7 @@ test("tx and transmit are refused in the passive lab", () => {
     const res = runCommand(cmd, createInitialState());
     assert.ok(
       res.lines[0].includes(
-        "this lab is passive receive only — transmitting on licensed spectrum is out of scope",
+        "this lab is passive receive only, transmitting on licensed spectrum is out of scope",
       ),
     );
     assert.equal(res.state.scanned, false);

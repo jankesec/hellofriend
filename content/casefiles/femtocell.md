@@ -12,10 +12,10 @@ attack: ["T1557", "T1040"]
 cwe: ["CWE-290", "CWE-306"]
 ---
 
-**TL;DR** — fsociety reaches the FBI's phones not through the phones at all,
+**TL;DR**, fsociety reaches the FBI's phones not through the phones at all,
 but by planting a hacked femtocell that impersonates a cell tower and
 automatically captures every device within range. In the real world that is a
-rogue base station — an IMSI catcher — and it works because cellular
+rogue base station, an IMSI catcher, and it works because cellular
 authentication was built one-way: the network checks the phone, but the phone
 never checks the network.
 
@@ -29,16 +29,16 @@ kernel is a logic bomb… should the FBI take an image of the femtocell, all
 memory will self-corrupt or explode" [2]. The femtocell, Darlene later
 explains to Angela, is a device the phones will join on their own [2][3].
 
-In the next episode Angela, who has been recruited — and given one day of
-training by Mobley — carries the gear into E Corp and plants it on the 23rd
+In the next episode Angela, who has been recruited, and given one day of
+training by Mobley, carries the gear into E Corp and plants it on the 23rd
 floor where the FBI field office sits [3][4]. The drop is more involved than a
 USB stick: she plugs a battery backup into a power strip and connects the
 femtocell itself to a network switch, while Darlene, in a hotel room across
 the street, aims a cantenna at the building and connects over a hidden Wi-Fi
 network to pull down everything the femtocell collects [3][4]. The femtocell's
 interface, reviewers note, is an OpenWRT-based web UI [3]. Angela only just
-finishes the setup — typing an `ssh -l root l413116.e-corp-usa.com` session
-from her desk — before Agent DiPierro appears and interrupts her [5].
+finishes the setup, typing an `ssh -l root l413116.e-corp-usa.com` session
+from her desk, before Agent DiPierro appears and interrupts her [5].
 
 The detail worth noticing: the show does not present a phone exploit alone.
 It presents *the tower*. The phones are never touched; the vulnerability is
@@ -52,7 +52,7 @@ to patch coverage dead zones. It plugs into a home or office broadband
 connection and builds a tunnel back to the carrier's core network, and to a
 phone in range it looks like an ordinary tower [6]. The critical property:
 **the phone attaches automatically, with no user indication.** Joining a
-femtocell is not like joining a Wi-Fi network — there is no prompt, no choice,
+femtocell is not like joining a Wi-Fi network, there is no prompt, no choice,
 often no icon [2][6].
 
 This is not hypothetical. At Black Hat USA 2013, iSEC Partners' Tom Ritter,
@@ -61,11 +61,11 @@ demonstration of rooting Verizon's consumer femtocell (the Samsung-made
 SCS2U01 and SCS-26UC4) and using it to intercept voice, SMS, and data, to run
 active man-in-the-middle attacks including SSL stripping, and to clone a
 handset without physical access [6]. The femtocell, Ritter noted, is "just a
-small Linux computer" — rootable, replaceable, and able to do whatever the
+small Linux computer", rootable, replaceable, and able to do whatever the
 attacker needs [2]. The show's technical consultant Kor Adana confirmed the
 hack was modeled directly on that presentation [4].
 
-The same idea in GSM networks is called an **IMSI catcher** — a fake base
+The same idea in GSM networks is called an **IMSI catcher**, a fake base
 station that advertises a legitimate-looking cell, collects the permanent
 identifiers (IMSI/IMEI), tracks a subscriber, and, in the intercepting
 variant, relays calls and SMS in plaintext [7][12]. The root weakness is
@@ -89,19 +89,19 @@ weakness CWE-306 describes [10][11].
 The lab reproduces the same chain, passively and without transmitting, on a
 network you are authorized to observe:
 
-1. **Plant the rogue base station** — physical access to the target floor, a
+1. **Plant the rogue base station**, physical access to the target floor, a
    femtocell or SDR-based BTS on the network [3][4].
-2. **Impersonate the tower** — the device advertises a plausible cell; nearby
+2. **Impersonate the tower**, the device advertises a plausible cell; nearby
    phones attach and hand over their traffic automatically (ATT&CK [T1557],
    Adversary-in-the-Middle) [6][8].
-3. **Collect the traffic** — intercepted calls, SMS, and data are captured
+3. **Collect the traffic**, intercepted calls, SMS, and data are captured
    (ATT&CK [T1040], Network Sniffing) [9].
-4. **Exfiltrate** — in the episode, Darlene pulls the collected data out over
+4. **Exfiltrate**, in the episode, Darlene pulls the collected data out over
    Wi-Fi from across the street [3][4].
 
 ```bash
 cd lab/femtocell
-# passive capture + analysis only — see README.md for the full walkthrough
+# passive capture + analysis only, see README.md for the full walkthrough
 ```
 
 ## Detection
@@ -109,13 +109,13 @@ cd lab/femtocell
 A rogue base station announces itself to a device that knows what a normal
 cell looks like. Look for the tells:
 
-- **Unknown cell** — a cell ID or Location Area Code (LAC) that is not in the
+- **Unknown cell**, a cell ID or Location Area Code (LAC) that is not in the
   operator's inventory, or a LAC used elsewhere in the country [7][12].
-- **Sudden serving-cell change** — the phone is told to re-select to a new,
+- **Sudden serving-cell change**, the phone is told to re-select to a new,
   stronger cell that did not exist before [7].
-- **No neighbors** — a real cell advertises neighbors; a catcher often
+- **No neighbors**, a real cell advertises neighbors; a catcher often
   advertises none [7].
-- **Weak or absent ciphering** — A5/0 (no encryption) or A5/1 where the
+- **Weak or absent ciphering**, A5/0 (no encryption) or A5/1 where the
   network normally uses stronger ciphers [7][12].
 
 The open-source SnoopSnitch app scores exactly these signals in parallel on
@@ -127,21 +127,21 @@ no-neighbor cells, and weak-cipher attachments.
 
 ## Defense
 
-1. **Registration / whitelisting** — require a femtocell to be registered to
+1. **Registration / whitelisting**, require a femtocell to be registered to
    specific subscribers and enforce the check inside the carrier network, not
    on the box an attacker physically holds. This is the mitigation iSEC
    recommended to carriers in 2013 [6].
-2. **Prefer networks with mutual authentication** — UMTS (3G) and LTE (4G)
+2. **Prefer networks with mutual authentication**, UMTS (3G) and LTE (4G)
    authenticate the network to the phone; disable 2G or treat forced
    downgrade to 2G as an event [12][13].
-3. **Detect on the device** — SnoopSnitch (and similar apps) on capable
+3. **Detect on the device**, SnoopSnitch (and similar apps) on capable
    handsets warn when the radio layer behaves like a catcher [7][13].
-4. **Monitor the network side** — carriers and large enterprises can watch
+4. **Monitor the network side**, carriers and large enterprises can watch
    network telemetry for cells that appear out of inventory, which is the
    SeaGlass model [12].
 
 > This lab is for authorized, isolated, local use only. Transmitting on
-> licensed cellular spectrum — running a real femtocell or BTS — requires a
+> licensed cellular spectrum, running a real femtocell or BTS, requires a
 > license, and intercepting other people's traffic is a crime. The walkthrough
 > below is passive and observational.
 

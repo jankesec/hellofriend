@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""5/9 simulation — wiper mechanics, on files you explicitly target.
+"""5/9 simulation, wiper mechanics, on files you explicitly target.
 
 For education only. This script encrypts a directory and can destroy the key,
 demonstrating why "encrypt + delete key" is a wiper. It uses a stream cipher
@@ -50,11 +50,11 @@ def main() -> int:
 
     if args.destroy_key:
         # A real wiper deletes or never stores the key.
-        print("[*] destroying key — data is now unrecoverable")
+        print("[*] destroying key: data is now unrecoverable")
     else:
         (args.target / KEY_NAME).write_bytes(key)
         print(f"[*] key saved to {args.target / KEY_NAME}")
-        print("    (recovery: re-run with the key — see README)")
+        print("    (recovery: re-run with the key, see README)")
 
     print(f"[+] done. {count} files affected.")
     return 0

@@ -1,7 +1,7 @@
 # Editorial Standards
 
 hellofriend turns the attacks in *Mr. Robot* into sourced security casefiles.
-Every claim — about the show and about the real world — is traceable.
+Every claim, about the show and about the real world, is traceable.
 
 ## 1. Verification levels
 
@@ -20,12 +20,12 @@ revision have passed fact-check, independent of publication status.
 
 Every factual sentence is one of three types, and each type has a source:
 
-1. **Plot claim** — what happens on screen. Source: the episode itself
+1. **Plot claim**, what happens on screen. Source: the episode itself
    (title + season), or a reputable recap/press secondary.
-2. **Technical claim** — how the underlying technology works. Source: vendor
+2. **Technical claim**, how the underlying technology works. Source: vendor
    or standards documentation (Modbus, BACnet), MITRE ATT&CK, CWE, CVE, or a
    vendor advisory.
-3. **Real-world claim** — an incident or precedent. Source: primary reporting
+3. **Real-world claim**, an incident or precedent. Source: primary reporting
    (Krebs on Security), vendor advisory (CISA), or court/regulator record.
 
 A claim with no source is a defect and blocks publication.
@@ -37,7 +37,7 @@ Prefer higher tiers. Never cite a source you have not read.
 1. Primary: the episode (aired), standards (RFC, vendor spec), vendor/CVE/CISA
    advisories, ATT&CK/CWE.
 2. Secondary: reputable technical or news journalism with a named author.
-3. Tertiary: wikis and fan summaries — usable only to *locate* a primary, not
+3. Tertiary: wikis and fan summaries, usable only to *locate* a primary, not
    to assert a fact.
 
 ## 4. Citation format
@@ -59,13 +59,13 @@ Prefer higher tiers. Never cite a source you have not read.
 
 ## 6. Casefile structure
 
-1. **TL;DR** — two sentences: what happens, why it matters.
-2. **The scene** — plot claims only, sourced.
-3. **The reality** — technical claims, sourced.
-4. **Attack chain** — the lab walkthrough, mapped to ATT&CK.
-5. **Detection** — how a defender would see it (Sigma, Suricata).
-6. **Defense** — controls, in priority order.
-7. **Lab** — run commands.
+1. **TL;DR**, two sentences: what happens, why it matters.
+2. **The scene**, plot claims only, sourced.
+3. **The reality**, technical claims, sourced.
+4. **Attack chain**, the lab walkthrough, mapped to ATT&CK.
+5. **Detection**, how a defender would see it (Sigma, Suricata).
+6. **Defense**, controls, in priority order.
+7. **Lab**, run commands.
 8. **References**
 9. **Verification**
 

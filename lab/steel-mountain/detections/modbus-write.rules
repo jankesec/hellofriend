@@ -1,4 +1,4 @@
-# Steel Mountain — Modbus yazma tespiti
+# Steel Mountain : Modbus yazma tespiti
 # 502/tcp üzerinde setpoint yazımı (function 6 ve 16) için temel imzalar.
 # Not: "kim yazdı" bağlamı BMS audit log'undan gelir; bu imzalar yalnızca
 # beklenmeyen yazmayı görünür kılar.

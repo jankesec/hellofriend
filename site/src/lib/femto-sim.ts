@@ -3,7 +3,7 @@
  *
  * Mirrors lab/femtocell: passively scan GSM900 for cells, inspect the
  * broadcast fields of a legitimate tower and a rogue base station, flag the
- * rogue cell, and verify the flag. Receive-only — transmitting is refused.
+ * rogue cell, and verify the flag. Receive-only, transmitting is refused.
  */
 
 export type CellKind = "legit" | "rogue";
@@ -107,10 +107,10 @@ const clone = (state: FemtoState): FemtoState => ({
   steps: { ...state.steps },
 });
 
-const SCAN_HINT = "[-] scan first (passive receive only — grgsm_scanner -b GSM900)";
+const SCAN_HINT = "[-] scan first (passive receive only, grgsm_scanner -b GSM900)";
 const TX_REFUSAL =
-  "[-] this lab is passive receive only — transmitting on licensed spectrum is out of scope";
-const NO_SUCH_CELL = "no such cell — try inspect 42 or inspect 77777";
+  "[-] this lab is passive receive only, transmitting on licensed spectrum is out of scope";
+const NO_SUCH_CELL = "no such cell, try inspect 42 or inspect 77777";
 
 const freqLabel = (cell: FemtoCell): string => `${cell.freqMhz.toFixed(1)}M`;
 const neighborLabel = (cell: FemtoCell): string =>
@@ -136,7 +136,7 @@ function doScan(next: FemtoState): string[] {
       `ARFCN: ${cell.arfcn}  Freq: ${freqLabel(cell)}  Cell ID: ${cell.cellId}  LAC: ${cell.lac}  Cipher: ${cell.cipher}  Neighbors: ${cell.neighbors.length}`,
     );
   }
-  lines.push("hint: inspect 42 and inspect 77777 — one of these is a rogue base station");
+  lines.push("hint: inspect 42 and inspect 77777, one of these is a rogue base station");
   return lines;
 }
 

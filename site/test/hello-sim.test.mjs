@@ -67,11 +67,11 @@ test("scan discovers Playdohs Boys, then capture grabs the 4-way handshake", () 
 
 test("crack before capture is rejected", () => {
   const beforeScan = runCommand("crack", createInitialState());
-  assert.ok(beforeScan.lines.includes("[-] no handshake captured — run capture first"));
+  assert.ok(beforeScan.lines.includes("[-] no handshake captured; run capture first"));
   assert.equal(beforeScan.state.cracked, false);
 
   const scannedOnly = runCommand("crack", runCommand("scan", createInitialState()).state);
-  assert.ok(scannedOnly.lines.includes("[-] no handshake captured — run capture first"));
+  assert.ok(scannedOnly.lines.includes("[-] no handshake captured; run capture first"));
   assert.equal(scannedOnly.state.cracked, false);
   assert.equal(scannedOnly.state.attempts, 0);
 });
@@ -93,7 +93,7 @@ test("offline dictionary attack finds playdohsboys at its wordlist position", ()
     ),
   );
   assert.ok(crack.lines.includes("[+] KEY FOUND! [ playdohsboys ] (candidate 9/22)"));
-  assert.ok(crack.lines.includes("detector: offline — zero packets on the air after the capture"));
+  assert.ok(crack.lines.includes("detector: offline, zero packets on the air after the capture"));
   assert.ok(crack.lines.some((l) => l.includes('deriving PMK for SSID "Playdohs Boys"')));
 
   // Candidate index matches the ordered lab wordlist.

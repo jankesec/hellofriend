@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Deus Group lab — mock bank (Cyprus National Bank) ledger and wire service.
+"""Deus Group lab, mock bank (Cyprus National Bank) ledger and wire service.
 
 For education only. Models a bank that clears a wire transfer only when the
 instruction carries a valid one-time code (2FA) "delivered" to the account
 owner's phone. In this lab the phone is a local file the bank writes under
 sms/; the attacker, like Darlene's script in the show, reads the code back out
-of that channel and replays it — modelling out-of-band/SMS code interception
+of that channel and replays it, modelling out-of-band/SMS code interception
 (CWE-294) and a payment instruction whose authenticity is only as strong as
 that channel (CWE-345).
 
@@ -63,7 +63,7 @@ class Bank:
     def send_otp(self, account_id, reference):
         """Generate a one-time code and 'deliver' it to the owner's phone.
 
-        The phone is a file under sms/ — readable by the attacker, exactly as
+        The phone is a file under sms/, readable by the attacker, exactly as
         the show's interception lets Darlene read the members' codes.
         """
         acct = self.account(account_id)

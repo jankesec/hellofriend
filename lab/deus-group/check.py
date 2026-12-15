@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deus Group lab — verify the heist and print the flag.
+"""Deus Group lab, verify the heist and print the flag.
 
 Succeeds only when the ledger shows the Deus Group accounts drained and locked
 out, with the funds in the fsociety beneficiary account.
@@ -29,7 +29,7 @@ def main() -> int:
         print(f"[+] {FLAG}")
         return 0
 
-    print("[-] heist incomplete — run attacker.py first")
+    print("[-] heist incomplete: run attacker.py first")
     return 1
 
 

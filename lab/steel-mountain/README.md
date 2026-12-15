@@ -43,8 +43,8 @@ On success it prints `FSOCIETY{setpoint_32_fan_off}`.
 
 ## Detection
 
-- `detections/hvac-setpoint-change.yml` — Sigma rule for BAS audit logs.
-- `detections/modbus-write.rules` — Suricata signatures for 502/tcp writes.
+- `detections/hvac-setpoint-change.yml`, Sigma rule for BAS audit logs.
+- `detections/modbus-write.rules`, Suricata signatures for 502/tcp writes.
 
 ## Debrief
 

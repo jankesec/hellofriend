@@ -1,7 +1,7 @@
 # hellofriend
 
 Sourced security casefiles that turn the attacks in *Mr. Robot* into real
-techniques — a content site, a CLI, and a runnable lab, all fed from one data
+techniques, a content site, a CLI, and a runnable lab, all fed from one data
 source.
 
 > Educational use only. Labs run in your own isolated environment and never
@@ -24,7 +24,7 @@ metadata mirror.
 ## Quick start
 
 ```bash
-# 1) Site — all five browser labs are under /lab/<id>/ (TR: /tr/lab/<id>/)
+# 1) Site, all five browser labs are under /lab/<id>/ (TR: /tr/lab/<id>/)
 cd site
 npm install
 npm run dev        # http://localhost:4321
@@ -90,4 +90,4 @@ references the show without using its marks as its own brand.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT, see `LICENSE`.

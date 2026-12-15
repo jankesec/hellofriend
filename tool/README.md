@@ -1,6 +1,6 @@
 # hello CLI
 
-Reads `data/episodes.json` — the same source the site and labs use.
+Reads `data/episodes.json`, the same source the site and labs use.
 
 ```bash
 node tool/src/cli.ts list

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Steel Mountain lab — HVAC controller (Modbus TCP, unit 1).
+"""Steel Mountain lab, HVAC controller (Modbus TCP, unit 1).
 
 Harita:
   holding register 0 : setpoint x10  (220 = 22.0 C)

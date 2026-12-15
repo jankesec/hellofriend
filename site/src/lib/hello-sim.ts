@@ -121,7 +121,7 @@ const defendLines = [
 function keyFoundLines(): string[] {
   return [
     `[+] KEY FOUND! [ ${PASSPHRASE} ] (candidate ${CANDIDATE_INDEX}/${CANDIDATE_TOTAL})`,
-    "detector: offline — zero packets on the air after the capture",
+    "detector: offline, zero packets on the air after the capture",
   ];
 }
 
@@ -177,7 +177,7 @@ export function runCommand(raw: string, state: HelloState): HelloResult {
         "[*] enabling monitor mode on wlan0 → wlan0mon",
         "[*] scanning 2.4 GHz (channels 1-13) for beacon frames",
         `BSSID ${TARGET.bssid}  channel ${TARGET.channel}  ${TARGET.security}  SSID "${TARGET.ssid}"`,
-        'hint: capture the 4-way handshake next — try "capture"',
+        'hint: capture the 4-way handshake next, try "capture"',
       ],
       state: next,
     };
@@ -193,7 +193,7 @@ export function runCommand(raw: string, state: HelloState): HelloResult {
       lines: [
         "[*] sending 5 deauth frames to force a re-handshake",
         `[+] 4-way handshake captured: EAPOL 4 frames → ${CAPTURE_FILE}`,
-        'hint: crack the passphrase offline next — try "crack"',
+        'hint: crack the passphrase offline next, try "crack"',
       ],
       state: next,
     };
@@ -201,12 +201,12 @@ export function runCommand(raw: string, state: HelloState): HelloResult {
 
   if (verb === "crack" || verb === "aircrack-ng") {
     if (!state.captured) {
-      return { lines: ["[-] no handshake captured — run capture first"], state: next };
+      return { lines: ["[-] no handshake captured; run capture first"], state: next };
     }
     if (state.cracked) {
       return {
         lines: [
-          `[*] ${CAPTURE_FILE} already processed — ${CANDIDATE_TOTAL} candidates`,
+          `[*] ${CAPTURE_FILE} already processed, ${CANDIDATE_TOTAL} candidates`,
           ...keyFoundLines(),
         ],
         state: next,
