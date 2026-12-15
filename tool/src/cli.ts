@@ -14,6 +14,7 @@ import {
   formatRow,
   idColumnWidth,
   labKind,
+  labRecord,
   parseArgs,
   serializeEpisode,
   serializeEpisodes,
@@ -115,11 +116,14 @@ function show(id: string, json: boolean): number {
   if (ep.lab) {
     console.log(bold("Lab"));
     console.log(`  ${ep.lab.path}  ${dim(`${labKind(ep.lab)} · ${ep.lab.difficulty} · ${ep.lab.duration}`)}`);
+    const kind = labKind(ep.lab);
     console.log(
       dim(
-        labKind(ep.lab) === "docker"
+        kind === "docker"
           ? `  start: hello lab ${ep.id} --up`
-          : `  start: cd ${ep.lab.path} && ${ep.lab.entry}`,
+          : kind === "local"
+            ? `  start: cd ${ep.lab.path} && ${ep.lab.entry}`
+            : `  guide: ${ep.walkthrough ?? ep.lab.path + "/README.md"}`,
       ),
     );
     console.log();
@@ -182,7 +186,20 @@ function noCommand(id: string, flag: string, what: string): number {
   return 1;
 }
 
-function lab(id: string, flags: string[]): number {
+function runCaptured(
+  command: string,
+  cwd: string,
+): { ok: boolean; exitCode: number; output: string } {
+  const result = spawnSync("sh", ["-c", command], { cwd, encoding: "utf8" });
+  const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.trimEnd();
+  return {
+    ok: !result.error && result.status === 0,
+    exitCode: result.status ?? (result.error ? 127 : 1),
+    output,
+  };
+}
+
+function lab(id: string, flags: string[], json: boolean): number {
   const ep = findEpisode(db.episodes, id);
   if (!ep) return notFound(id);
   if (!ep.lab) {
@@ -197,7 +214,39 @@ function lab(id: string, flags: string[]): number {
     return 1;
   }
 
-  if (labKind(ep.lab) === "local") {
+  const kind = labKind(ep.lab);
+
+  if (json && !flags.includes("--up") && !flags.includes("--down") && !flags.includes("--reset")) {
+    if (flags.includes("--check")) {
+      if (!ep.lab.check) {
+        printJson({ id: ep.id, command: null, ok: false, exitCode: 1, output: "", error: "no check command" });
+        return 1;
+      }
+      const result = runCaptured(ep.lab.check, labDir);
+      printJson({ id: ep.id, command: ep.lab.check, ...result });
+      return result.ok ? 0 : 1;
+    }
+    printJson(labRecord(ep));
+    return 0;
+  }
+
+  if (kind === "walkthrough") {
+    const guide = ep.walkthrough ?? `${ep.lab.path}/README.md`;
+    if (flags.includes("--check")) return noCommand(ep.id, "check", "check");
+    if (flags.includes("--reset")) return noCommand(ep.id, "reset", "reset");
+    console.log();
+    console.log(`${bold(ep.title)} ${dim("· walkthrough lab")}`);
+    console.log(`  path      : ${ep.lab.path}`);
+    console.log(`  difficulty: ${ep.lab.difficulty}`);
+    console.log(`  duration  : ${ep.lab.duration}`);
+    console.log(`  guide     : ${guide}`);
+    console.log(`  first step: ${ep.lab.entry}`);
+    console.log(`  browser   : /lab/${ep.id}/ (on the hellofriend site, EN + TR)`);
+    console.log();
+    return 0;
+  }
+
+  if (kind === "local") {
     if (flags.includes("--up")) {
       console.log(dim(`$ ${ep.lab.entry}  (${ep.lab.path})`));
       return runShell(ep.lab.entry, labDir);
@@ -260,10 +309,63 @@ function lab(id: string, flags: string[]): number {
   return 0;
 }
 
+function parseFrontmatter(path: string): {
+  verified?: string;
+  verifiedDate?: string;
+  attack: string[];
+} | null {
+  if (!existsSync(path)) return null;
+  const text = readFileSync(path, "utf8");
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!match) return null;
+  const fm = match[1];
+  const verified = /^verified:\s*(true|false)\s*$/m.exec(fm)?.[1];
+  const verifiedDate = /^verifiedDate:\s*"?([^"\n]+)"?\s*$/m.exec(fm)?.[1];
+  const attackRaw = /^attack:\s*\[([^\]]*)\]/m.exec(fm)?.[1];
+  const attack = attackRaw
+    ? attackRaw
+        .split(",")
+        .map((value) => value.trim().replace(/^["']|["']$/g, ""))
+        .filter(Boolean)
+    : [];
+  return { verified, verifiedDate, attack };
+}
+
 function verify(): number {
   const results = verifyEpisodes(db.episodes, {
     exists: (path) => existsSync(join(ROOT, path)),
   });
+  for (let index = 0; index < results.length; index++) {
+    const ep = db.episodes[index];
+    const result = results[index];
+    if (!ep.article) continue;
+    const fm = parseFrontmatter(join(ROOT, ep.article));
+    if (!fm) {
+      result.checks.push({ name: "casefile", ok: false, detail: "cannot read frontmatter" });
+      result.ok = false;
+      continue;
+    }
+    result.checks.push({
+      name: "casefile:verified",
+      ok: fm.verified === String(ep.verified === true),
+      detail: `frontmatter=${fm.verified ?? "?"} json=${ep.verified === true}`,
+    });
+    if (ep.verifiedDate) {
+      result.checks.push({
+        name: "casefile:verifiedDate",
+        ok: fm.verifiedDate === ep.verifiedDate,
+        detail: `frontmatter=${fm.verifiedDate ?? "?"} json=${ep.verifiedDate}`,
+      });
+    }
+    const jsonAttack = ep.techniques.map((t) => t.attck).sort();
+    const fmAttack = fm.attack.slice().sort();
+    result.checks.push({
+      name: "casefile:attack",
+      ok: JSON.stringify(jsonAttack) === JSON.stringify(fmAttack),
+      detail: `frontmatter=[${fmAttack.join(",")}] json=[${jsonAttack.join(",")}]`,
+    });
+    result.ok = result.checks.every((check) => check.ok);
+  }
   const idWidth = idColumnWidth(db.episodes);
   const failures = results.filter((result) => !result.ok);
 
@@ -316,7 +418,9 @@ ${bold("Usage")}
   hello lab <id> --check     Run the lab's success check
   hello lab <id> --reset     Reset a local lab (when declared)
   hello lab <id> --down      Tear a Docker lab down
-  hello verify               Check paths, dates, and verified flags
+  hello lab <id> --json      Machine-readable lab record
+  hello lab <id> --check --json  Machine-readable check result (debrief)
+  hello verify               Check paths, dates, ATT&CK ids, and casefile sync
   hello stats                Counts across the dataset
   hello help                 This screen
 
@@ -339,7 +443,7 @@ switch (command) {
     exitCode = args[0] ? show(args[0], json) : (help(), 1);
     break;
   case "lab":
-    exitCode = args[0] ? lab(args[0], flags) : (help(), 1);
+    exitCode = args[0] ? lab(args[0], flags, json) : (help(), 1);
     break;
   case "verify":
     exitCode = verify();

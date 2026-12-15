@@ -16,40 +16,50 @@ nothing moves on until its criterion is met.
 - [x] Glitch hero, stats strip, numbered casefile list, grid texture
 - **Exit:** build passes; pages render in the new system; no green remnants.
 
-## Phase 2 — Casefile production
+## Phase 2 — Casefile production (done)
 
-Order (each is a full sourced casefile with a detection rule):
+1. [x] `hello-friend` — weak Wi-Fi + OSINT + pretext
+2. [x] `steel-mountain` — Modbus/BMS/HVAC lab
+3. [x] `zer0-day` — the wiper (S1 finale): wiper vs ransomware, ATT&CK T1486/T1490
+4. [x] `femtocell` — mobile/baseband, IMSI catcher
+5. [x] `deus-group` — social engineering + account takeover + wire fraud
 
-1. [x] `hello-friend` — complete to `published` (weak Wi-Fi + OSINT + pretext)
-2. [x] `5/9` — the wiper (S1 finale): ransomware/wiper mechanics, ATT&CK mapping
-3. [x] `femtocell` — mobile/baseband, IMSI catcher (research first)
-4. [x] `deus-group` — social engineering + account takeover + wire fraud
+- **Exit:** five `published` + `verified` casefiles, each with at least one
+  detection rule and a lab/walkthrough.
 
-- **Exit:** four `published` + `verified` casefiles, each with at least one
-  detection rule and a lab or a documented walkthrough.
+## Phase 3 — Tool hardening (done)
 
-## Phase 3 — Tool hardening
+- [x] `--json` output for `list` and `show`
+- [x] `verify` + `stats` commands; `verify` validates paths, dates, ATT&CK id
+      format, reference URLs, and casefile frontmatter ↔ JSON sync
+- [x] Unit tests for the CLI and schema (19 `node:test` cases, fixture-based)
+- [x] Installable bin: `npm link` in `tool/` exposes `hello`
+- [x] `hello lab <id> --json` and `hello lab <id> --check --json` (debrief JSON)
+- [x] Lab kinds: `docker`, `local`, `walkthrough` — all five casefiles wired
+- [x] Root `package.json`: `npm test`, `npm run verify`, `npm run build`,
+      `npm run check:links`, `npm run check`
+- **Exit:** `npm test` green; `hello list --json` valid; CI runs both packages.
 
-- [x] Add `--json` output for `list` and `show` (scriptable)
-- [x] `verify` + `stats` commands
-- [x] Unit tests for the data schema (15 node:test cases, fixture-based)
-- [x] Package as an installable bin (`npm i -g` or a single binary) — `npm link` in `tool/` exposes `hello`
-- **Exit:** `npm test` green; `hello list --json` returns valid JSON.
+## Phase 4 — Labs & browser simulators (done)
 
-## Phase 4 — Lab ecosystem
+- [x] Container lab: `steel-mountain` (Modbus/TCP PLC + attacker)
+- [x] Local lab: `deus-group` (bank ledger + forged transfer, no Docker)
+- [x] In-browser simulators for all five casefiles (EN + TR): `/lab/<id>/` and
+      `/tr/lab/<id>/` — steel-mountain, deus-group, hello-friend, zer0-day,
+      femtocell. Each has a pure TS simulator, unit tests, a show briefing and
+      a "what you will do" walkthrough
+- [x] Lab index distinguishes browser, container, local and walkthrough labs
+- [x] `hello lab <id> --check --json` provides a machine-readable debrief
+- **Exit:** `site` tests + build + link check green; every casefile has a
+  runnable page in both languages.
 
-- [x] Second lab: deus-group payment/wire fraud (bank ledger + forged transfer)
-- [ ] Scoring + a machine-readable debrief report per lab
-- **Exit:** two labs, both verified on a clean machine, both with detections.
+## Phase 5 — Distribution (pending — done on jankesec.com)
 
-## Phase 5 — Distribution
+The five-part "Mr. Robot Hacking Techniques" series (EN + TR) is written and
+validated in jankesec.com. Remaining integration items:
 
-See `docs/jankesec-integration.md` for the full plan. Locked decisions:
-`/casefiles/` section, EN-only, git-submodule content sharing, keep both sites.
-
-- [x] Publish the canonical casefile schema (in hellofriend)
-- [ ] Add a hidden `casefiles` collection in jankesec (gated by `publication.json`)
-- [ ] Git submodule: `hellofriend/content/casefiles/*.md` → `src/content/casefiles/`
+- [ ] Add the `casefiles` collection to jankesec behind `publication.json`
+- [ ] Git submodule: `hellofriend/content/casefiles/*.md` → jankesec
 - [ ] Nav + RSS + sitemap + OG covers for `/casefiles/`
 - [ ] Wire provenance + `check:*` pipeline for the new section
 - [ ] `projects.json` entry + announcement post + launch
@@ -59,9 +69,7 @@ See `docs/jankesec-integration.md` for the full plan. Locked decisions:
 
 ## Directional decisions (ask before doing)
 
-These are the points where I will stop and ask rather than assume:
-
-1. New casefile order and scope (before starting Phase 2 items).
+1. New casefile order and scope.
 2. Brand accent color, if you want a specific signature color.
 3. Whether to self-host fonts or use system fonts (affects bundle size).
 4. GitHub org/repo name for the eventual public release.

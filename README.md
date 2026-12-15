@@ -24,11 +24,10 @@ metadata mirror.
 ## Quick start
 
 ```bash
-# 1) Site (in-browser labs: /lab/steel-mountain/ and /lab/deus-group/, Turkish under /tr/lab/)
+# 1) Site — all five browser labs are under /lab/<id>/ (TR: /tr/lab/<id>/)
 cd site
 npm install
 npm run dev        # http://localhost:4321
-npm test           # simulator + CLI tests
 
 # 2) CLI (zero dependencies, Node 22+; or `npm link` in tool/ for `hello`)
 node tool/src/cli.ts list
@@ -36,22 +35,26 @@ node tool/src/cli.ts show steel-mountain
 node tool/src/cli.ts lab deus-group --up        # local lab, no Docker
 node tool/src/cli.ts lab deus-group --check     # prints the flag, then --reset
 node tool/src/cli.ts lab steel-mountain --up    # Docker lab
+node tool/src/cli.ts lab deus-group --check --json   # debrief JSON
+node tool/src/cli.ts verify                     # files, ids, casefile sync
 
-# 3) Steel Mountain lab (Docker required)
-cd lab/steel-mountain
-docker compose up -d --build
-docker compose exec attacker python /app/attacker/solve.py
+# 3) Checks (from the repo root)
+npm test           # tool + site tests
+npm run check      # verify + tests + site build + internal link check
 ```
 
 ## Labs
 
-| Casefile | Lab | Runtime | Objective |
-|---|---|---|---|
-| `steel-mountain` | `lab/steel-mountain` | Docker (Modbus PLC + attacker) | Raise the HVAC setpoint to 32.0 °C and stop the fan |
-| `deus-group` | `lab/deus-group` | Local Python only | Divert the Deus Group funds and lock the owners out |
+Every casefile has an in-browser simulator (EN + TR) at `/lab/<id>/`; two also
+ship runnable local labs.
 
-`hello-friend`, `zer0-day`, and `femtocell` ship a walkthrough and a detection
-rule without a container.
+| Casefile | Browser lab | Local lab | Objective |
+|---|---|---|---|
+| `steel-mountain` | `/lab/steel-mountain/` · `/tr/lab/steel-mountain/` | `lab/steel-mountain` (Docker: `pymodbus` PLC + attacker) | Raise the HVAC setpoint to 32.0 °C and stop the fan |
+| `deus-group` | `/lab/deus-group/` · `/tr/lab/deus-group/` | `lab/deus-group` (Python, no Docker) | Divert the Deus Group funds and lock the owners out |
+| `hello-friend` | `/lab/hello-friend/` · `/tr/lab/hello-friend/` | manual walkthrough (`aircrack-ng`) | Capture the WPA2 handshake, crack the passphrase, capture the flag |
+| `zer0-day` | `/lab/zer0-day/` · `/tr/lab/zer0-day/` | scratch script `lab/zer0-day/wiper.py` | Encrypt the records, destroy the key, verify the wiper |
+| `femtocell` | `/lab/femtocell/` · `/tr/lab/femtocell/` | passive walkthrough (`gr-gsm` / annotated sample) | Identify the rogue base station among passive cell broadcasts |
 
 ## Directories
 
@@ -59,8 +62,8 @@ rule without a container.
 |---|---|
 | `content/casefiles/` | Canonical casefile markdown (the submodule target for jankesec.com) |
 | `data/episodes.json` | Casefile metadata, techniques, ATT&CK mapping, lab and detection paths |
-| `site/` | Astro-based English content site |
-| `tool/` | `hello` CLI: list, show, start/stop labs |
+| `site/` | Astro site: casefiles, EN/TR browser labs, 404, sitemap, OG image |
+| `tool/` | `hello` CLI: list, show, start/check labs, JSON/debrief, verify |
 | `lab/` | Docker Compose scenarios, detection rules, debrief |
 | `docs/` | Editorial standards, fact-check template, schema, plan, jankesec integration |
 

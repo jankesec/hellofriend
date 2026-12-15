@@ -1,0 +1,17 @@
+{
+  "name": "hellofriend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sourced security casefiles that turn the attacks in Mr. Robot into real techniques — site, CLI, and labs.",
+  "license": "MIT",
+  "scripts": {
+    "test": "npm --prefix tool test && npm --prefix site test",
+    "verify": "node tool/src/cli.ts verify",
+    "build": "npm --prefix site run build",
+    "check:links": "npm --prefix site run check:links",
+    "check": "npm run verify && npm test && npm run build && npm run check:links"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

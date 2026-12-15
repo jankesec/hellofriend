@@ -12,6 +12,7 @@ import {
   idColumnWidth,
   isValidDate,
   labKind,
+  labRecord,
   parseArgs,
   serializeEpisode,
   verifyEpisode,
@@ -138,7 +139,7 @@ test("verifyEpisode checks every declared path", () => {
   assert.equal(result.ok, true);
   assert.deepEqual(
     result.checks.map((check) => check.name),
-    ["article", "verifiedDate", "detection", "detection", "lab"],
+    ["article", "verifiedDate", "detection", "detection", "lab", "techniques", "references"],
   );
 });
 
@@ -147,14 +148,14 @@ test("verifyEpisode checks walkthroughs and skips absent optional paths", () => 
   assert.equal(result.ok, true);
   assert.deepEqual(
     result.checks.map((check) => check.name),
-    ["article", "verifiedDate", "detection", "walkthrough"],
+    ["article", "verifiedDate", "detection", "walkthrough", "techniques", "references"],
   );
 
   const draft = verifyEpisode(episodes[2], allExist);
   assert.equal(draft.ok, true);
   assert.deepEqual(
     draft.checks.map((check) => check.name),
-    ["article"],
+    ["article", "techniques", "references"],
   );
 });
 
@@ -197,12 +198,39 @@ test("verifyEpisodes reports one result per casefile", () => {
   assert.ok(results.every((result) => result.ok));
 });
 
-test("labKind defaults to docker and passes local through", () => {
+test("labKind defaults to docker and passes local/walkthrough through", () => {
   assert.equal(labKind({ path: "lab/x", difficulty: "easy", duration: "5 min", entry: "x" }), "docker");
   assert.equal(
     labKind({ path: "lab/x", kind: "local", difficulty: "easy", duration: "5 min", entry: "x" }),
     "local",
   );
+  assert.equal(
+    labKind({ path: "lab/x", kind: "walkthrough", difficulty: "easy", duration: "5 min", entry: "x" }),
+    "walkthrough",
+  );
+});
+
+test("labRecord shapes a machine-readable lab entry", () => {
+  const record = labRecord(episodes[0]);
+  assert.equal(record.id, "steel-mountain");
+  assert.equal(record.lab.kind, "docker");
+  assert.equal(record.walkthrough, null);
+});
+
+test("verifyEpisode rejects malformed ATT&CK ids and reference URLs", () => {
+  const badTech = verifyEpisode(
+    { ...episodes[0], techniques: [{ name: "x", attck: "BOGUS", tactic: "Impact" }] },
+    allExist,
+  );
+  assert.equal(badTech.ok, false);
+  assert.equal(badTech.checks.find((check) => check.name === "techniques").ok, false);
+
+  const badRef = verifyEpisode(
+    { ...episodes[0], references: [{ title: "x", url: "not-a-url" }] },
+    allExist,
+  );
+  assert.equal(badRef.ok, false);
+  assert.equal(badRef.checks.find((check) => check.name === "references").ok, false);
 });
 
 test("serializeEpisode carries lab kind and reset command", () => {
@@ -256,4 +284,13 @@ test("CLI --json output parses into the documented shape", () => {
   const show = JSON.parse(call("show", "steel-mountain", "--json"));
   assert.deepEqual(Object.keys(show), JSON_KEYS);
   assert.equal(show.id, "steel-mountain");
+
+  const lab = JSON.parse(call("lab", "deus-group", "--json"));
+  assert.equal(lab.id, "deus-group");
+  assert.equal(lab.lab.kind, "local");
+  assert.equal(lab.lab.reset, "python3 reset.py");
+
+  const guide = JSON.parse(call("lab", "femtocell", "--json"));
+  assert.equal(guide.lab.kind, "walkthrough");
+  assert.equal(guide.walkthrough, "lab/femtocell/README.md");
 });

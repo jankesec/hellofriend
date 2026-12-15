@@ -9,8 +9,9 @@ export type Technique = { name: string; attck: string; tactic: string };
 
 export type Lab = {
   path: string;
-  /** "docker" (default) runs through Compose; "local" runs scripts in place. */
-  kind?: "docker" | "local";
+  /** "docker" (default) runs through Compose; "local" runs scripts in place;
+   *  "walkthrough" is a guide-only lab under the same directory. */
+  kind?: "docker" | "local" | "walkthrough";
   difficulty: string;
   duration: string;
   entry: string;
@@ -18,8 +19,18 @@ export type Lab = {
   reset?: string;
 };
 
-export function labKind(lab: Lab): "docker" | "local" {
+export function labKind(lab: Lab): "docker" | "local" | "walkthrough" {
   return lab.kind ?? "docker";
+}
+
+/** Structured lab record for `hello lab <id> --json`. */
+export function labRecord(ep: Episode) {
+  return {
+    id: ep.id,
+    title: ep.title,
+    lab: serializeEpisode(ep).lab,
+    walkthrough: ep.walkthrough ?? null,
+  };
 }
 
 export type Reference = string | { title: string; url: string };
@@ -216,6 +227,28 @@ export function verifyEpisode(
 
   if (ep.lab) checkPath("lab", ep.lab.path);
   if (ep.walkthrough) checkPath("walkthrough", ep.walkthrough);
+
+  const badTechniques = ep.techniques.filter((t) => !/^T\d{4}$/.test(t.attck));
+  checks.push({
+    name: "techniques",
+    ok: ep.techniques.length > 0 && badTechniques.length === 0,
+    detail:
+      badTechniques.length > 0
+        ? `bad ATT&CK id: ${badTechniques.map((t) => t.attck).join(", ")}`
+        : `${ep.techniques.length} ATT&CK ids`,
+  });
+
+  const badRefs = ep.references.filter(
+    (r) => typeof r !== "string" && !/^https?:\/\//.test(r.url),
+  );
+  checks.push({
+    name: "references",
+    ok: badRefs.length === 0,
+    detail:
+      badRefs.length > 0
+        ? `bad URL: ${badRefs.map((r) => (r as { url: string }).url).join(", ")}`
+        : `${ep.references.length} references`,
+  });
 
   return { id: ep.id, ok: checks.every((check) => check.ok), checks };
 }

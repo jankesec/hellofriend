@@ -1,0 +1,963 @@
+---
+interface Props {
+  lang?: "en" | "tr";
+}
+
+const { lang = "en" } = Astro.props;
+
+const copy = {
+  en: {
+    lead: "Run the 5/9 wiper right here. Encrypt the scratch records, keep the key and then destroy it, try to recover, and verify the flag. No install, no Python — the scratch disk is simulated in your browser.",
+    bar: "attacker@fsociety · interactive (simulated)",
+    briefAria: "Scenario briefing",
+    showHead: "Where it happens in the show",
+    showP1: "Season 1 finale — \"eps1.9_zer0-day.avi\". fsociety executes the attack the whole season has been building toward: E Corp's financial records are encrypted and the recovery keys are thrown away, leaving the data unrecoverable. With its digital records gone, E Corp is reduced to shipping paper banking records across the country to rebuild by hand.",
+    showP2: "The finale then reveals the key was not actually destroyed — a detail that reframes the whole attack. In this lab you play it straight: encryption followed by key destruction is a wiper, not ransomware, because there is no way back.",
+    labHead: "What you will do here",
+    labIntro: "You play the wiper step by step on a scratch directory, records/. Each command is one technical move behind the attack:",
+    labSteps: [
+      ["ls", "Inspect the scratch records — two files, a.txt and b.txt, in plaintext and no key.bin yet."],
+      ["encrypt", "Encrypt both files but keep the key in records/key.bin. Recovery is still possible while the key exists (T1486)."],
+      ["recover", "Optional: decrypt with records/key.bin. This only works while the key still exists."],
+      ["destroy-key", "Encrypt if needed and shred the key — the data is now unrecoverable. That is the wiper."],
+      ["check", "Verify the flag: records encrypted and key.bin gone."],
+    ],
+    labOutro: "reset restores the pristine plaintext scratch disk. The local Python lab lives in lab/zer0-day/wiper.py in hellofriend.",
+    terminalAria: "5/9 wiper interactive terminal",
+    outAria: "Terminal output",
+    inputAria: "Simulator command",
+    placeholder: 'type "help"',
+    sideAria: "Scratch disk state",
+    cardHead: "Scratch disk · records/",
+    flagLocked: "flag: locked",
+    flagCaptured: "flag: captured",
+    filesHead: "scratch files",
+    plaintext: "plaintext",
+    encrypted: "encrypted",
+    keyPresent: "present",
+    keyShredded: "shredded",
+    keyAbsent: "absent",
+    recoverableLabel: "recoverable",
+    flagLabel: "flag",
+    yes: "yes",
+    no: "no",
+    flagNo: "not captured",
+    flagYes: "captured",
+    chainHead: "Attack chain",
+    steps: [
+      ["Inspect the records", "ls"],
+      ["Encrypt, key kept", "encrypt"],
+      ["Destroy the key", "destroy-key"],
+      ["Verify the flag", "check"],
+    ],
+    boot1: "Interactive simulator — no Docker required.",
+    boot2: 'Type "help" for commands. Goal: encrypt the records, destroy the key, then check.',
+    quickLabel: "quick:",
+    btnReset: "reset",
+    quickAria: "Quick commands",
+    didHead: "What you just did",
+    casefileLink: "casefile →",
+    cards: [
+      [
+        "01 / wiper vs ransomware",
+        "Destruction, not payment",
+        "Ransomware encrypts to get paid and needs a working key to collect. A wiper destroys data: the key is deleted or never stored, so recovery is impossible by design.",
+      ],
+      [
+        "02 / real crypto",
+        "XOR is just the demo",
+        "The local lab XORs each file with a random key so you can see the mechanics; real ransomware and wipers use AES or ChaCha. NotPetya (2017) showed the shape at scale — it displayed a ransom note while making decryption impossible, and KillDisk demanded a ransom without keeping a key at all.",
+      ],
+      [
+        "03 / detection & defense",
+        "Catch the shadow-copy delete",
+        "A Sigma rule alerts on vssadmin, wbadmin, or bcdedit deleting shadow copies or the backup catalog, or setting recoveryenabled to no (T1490); bulk high-entropy writes and mass extension changes expose the encryption itself. Defense is offline, immutable, tested backups plus segmentation, least privilege, MFA, and restricted recovery commands.",
+      ],
+    ],
+    detailsSummary: "Run the real lab locally (Python)",
+    detailsNote: "The local lab lives in lab/zer0-day of the hellofriend repository: wiper.py (scratch files only), a README walkthrough, and a Sigma rule in detections/inhibit-system-recovery.yml for shadow-copy and backup deletion (T1490).",
+    disclaimer: "This page is an educational simulation. The local lab touches only the scratch directory you point it at; never run destructive tooling against systems or data you do not own.",
+  },
+  tr: {
+    lead: "5/9 wiper'ını doğrudan burada çalıştır. Scratch kayıtları şifrele, anahtarı sakla ve sonra yok et, kurtarmayı dene ve flag'i doğrula. Kurulum yok, Python yok — scratch disk tarayıcında simüle edilir.",
+    bar: "attacker@fsociety · etkileşimli (simülasyon)",
+    briefAria: "Senaryo özeti",
+    showHead: "Dizide nerede geçiyor?",
+    showP1: "1. sezon finali — \"eps1.9_zer0-day.avi\". fsociety bütün sezonun hazırlandığı saldırıyı çalıştırır: E Corp'un mali kayıtları şifrelenir ve kurtarma anahtarları atılır; veri kurtarılamaz hale gelir. Dijital kayıtları gidince E Corp, kağıt banka kayıtlarını ülke çapında taşıyıp işi elle yeniden kurmak zorunda kalır.",
+    showP2: "Final sonunda anahtarın aslında yok edilmediğini açıklar — bu detay tüm saldırıyı yeniden çerçeveler. Bu lab'ta işi düz oynuyorsun: şifreleme ardından anahtarın yok edilmesi bir wiper'dır, fidye yazılımı değil; çünkü geri dönüş yolu yoktur.",
+    labHead: "Burada ne yapacaksın?",
+    labIntro: "Wiper'ı scratch bir dizin olan records/ üzerinde adım adım sen oynuyorsun. Her komut saldırının arkasındaki bir teknik hamle:",
+    labSteps: [
+      ["ls", "Scratch kayıtları incele — iki dosya, a.txt ve b.txt, düz metin ve henüz key.bin yok."],
+      ["encrypt", "İki dosyayı da şifrele ama anahtarı records/key.bin içinde sakla. Anahtar var olduğu sürece kurtarma hâlâ mümkün (T1486)."],
+      ["recover", "İsteğe bağlı: records/key.bin ile çöz. Bu yalnızca anahtar hâlâ yerindeyken çalışır."],
+      ["destroy-key", "Gerekirse şifrele ve anahtarı yok et — veri artık kurtarılamaz. Wiper budur."],
+      ["check", "Flag'i doğrula: kayıtlar şifreli ve key.bin yok."],
+    ],
+    labOutro: "reset scratch diski tertemiz düz metin haline döndürür. Yerel Python lab'ı hellofriend deposunda lab/zer0-day/wiper.py içinde.",
+    terminalAria: "5/9 wiper etkileşimli terminali",
+    outAria: "Terminal çıktısı",
+    inputAria: "Simülatör komutu",
+    placeholder: '"help" yaz',
+    sideAria: "Scratch disk durumu",
+    cardHead: "Scratch disk · records/",
+    flagLocked: "flag: kilitli",
+    flagCaptured: "flag: alındı",
+    filesHead: "scratch dosyalar",
+    plaintext: "düz metin",
+    encrypted: "şifreli",
+    keyPresent: "mevcut",
+    keyShredded: "yok edildi",
+    keyAbsent: "henüz yok",
+    recoverableLabel: "kurtarılabilir",
+    flagLabel: "flag",
+    yes: "evet",
+    no: "hayır",
+    flagNo: "alınmadı",
+    flagYes: "alındı",
+    chainHead: "Saldırı zinciri",
+    steps: [
+      ["Kayıtları incele", "ls"],
+      ["Şifrele, anahtar kalsın", "encrypt"],
+      ["Anahtarı yok et", "destroy-key"],
+      ["Flag'i doğrula", "check"],
+    ],
+    boot1: "Etkileşimli simülatör — Docker gerekmez.",
+    boot2: 'Komutlar için "help" yaz. Hedef: kayıtları şifrele, anahtarı yok et, sonra check.',
+    quickLabel: "hızlı:",
+    btnReset: "sıfırla",
+    quickAria: "Hızlı komutlar",
+    didHead: "Az önce ne yaptın",
+    casefileLink: "casefile →",
+    cards: [
+      [
+        "01 / wiper ve fidye yazılımı",
+        "Yıkım, ödeme değil",
+        "Fidye yazılımı tahsilat yapmak için şifreler ve parayı almak için çalışan bir anahtara ihtiyaç duyar. Wiper ise veriyi yok eder: anahtar silinir ya da hiç saklanmaz, bu yüzden kurtarma tasarım gereği imkânsızdır.",
+      ],
+      [
+        "02 / gerçek kripto",
+        "XOR yalnızca gösterim",
+        "Yerel lab, mekaniği görün diye her dosyayı rastgele bir anahtarla XOR'lar; gerçek fidye yazılımları ve wiper'lar AES veya ChaCha kullanır. NotPetya (2017) bunu ölçekte gösterdi — şifre çözmeyi imkânsız kılıp fidye notu gösterdi; KillDisk ise hiç anahtar saklamadan fidye istedi.",
+      ],
+      [
+        "03 / tespit ve savunma",
+        "Shadow copy silmeyi yakala",
+        "Bir Sigma kuralı vssadmin, wbadmin veya bcdedit'in shadow copy'leri ya da yedek kataloğunu silmesine veya recoveryenabled değerini no yapmasına alarm verir (T1490); toplu yüksek entropili yazmalar ve kitle halinde uzantı değişimleri şifrelemenin kendisini ele verir. Savunma; çevrimdışı, değiştirilemez, test edilmiş yedekler ile segmentasyon, en az yetki, MFA ve kurtarma komutlarının kısıtlanmasıdır.",
+      ],
+    ],
+    detailsSummary: "Gerçek lab'ı yerelde çalıştır (Python)",
+    detailsNote: "Yerel lab hellofriend deposunda lab/zer0-day altında: wiper.py (yalnızca scratch dosyalar), bir README walkthrough'u ve shadow copy / yedek silmeyi yakalayan detections/inhibit-system-recovery.yml içinde bir Sigma kuralı (T1490).",
+    disclaimer: "Bu sayfa eğitim amaçlı bir simülasyondur. Yerel lab yalnızca hedeflediğin scratch dizinine dokunur; sahibi olmadığın sistem veya veriler üzerinde yıkıcı araçlar asla çalıştırma.",
+  },
+};
+
+const t = copy[lang];
+const scriptStrings = {
+  boot1: t.boot1,
+  boot2: t.boot2,
+  plaintext: t.plaintext,
+  encrypted: t.encrypted,
+  keyPresent: t.keyPresent,
+  keyShredded: t.keyShredded,
+  keyAbsent: t.keyAbsent,
+  flagLocked: t.flagLocked,
+  flagCaptured: t.flagCaptured,
+  flagYes: t.flagYes,
+  flagNo: t.flagNo,
+  yes: t.yes,
+  no: t.no,
+};
+---
+
+<div class="sim-lang" aria-label="Language">
+  <a href="/lab/zer0-day/" aria-current={lang === "en" ? "true" : undefined}>EN</a>
+  <span>·</span>
+  <a href="/tr/lab/zer0-day/" aria-current={lang === "tr" ? "true" : undefined}>TR</a>
+</div>
+
+<a href="/lab/" class="eyebrow">← lab</a>
+<h1>5/9 wiper <span class="sim-h1-muted">{lang === "tr" ? "· tarayıcı lab'ı" : "· browser lab"}</span></h1>
+<p class="lead">{t.lead}</p>
+
+<section class="brief" aria-label={t.briefAria}>
+  <div class="brief-col">
+    <h2 class="brief-h">{t.showHead}</h2>
+    <p>{t.showP1}</p>
+    <p>{t.showP2}</p>
+  </div>
+  <div class="brief-col">
+    <h2 class="brief-h">{t.labHead}</h2>
+    <p>{t.labIntro}</p>
+    <ol class="brief-steps">
+      {t.labSteps.map(([cmd, desc], i) => (
+        <li>
+          <span class="brief-n">{String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <code>{cmd}</code>
+            <span>{desc}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="brief-outro">{t.labOutro}</p>
+  </div>
+</section>
+
+<div class="sim-grid">
+  <section class="terminal sim-terminal" id="wiper-terminal" aria-label={t.terminalAria}>
+    <div class="terminal-bar">{t.bar}</div>
+    <div class="sim-out" id="wiper-out" role="log" aria-live="polite" aria-label={t.outAria}></div>
+    <form class="sim-form" id="wiper-form" autocomplete="off">
+      <label class="sim-prompt" for="wiper-input">attacker@fsociety:~$</label>
+      <input
+        class="sim-input"
+        id="wiper-input"
+        name="cmd"
+        type="text"
+        inputmode="text"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        aria-label={t.inputAria}
+        placeholder={t.placeholder}
+      />
+    </form>
+  </section>
+
+  <aside class="sim-side" aria-label={t.sideAria}>
+    <div class="sim-card" id="wiper-card">
+      <div class="sim-card-head">
+        <span>{t.cardHead}</span>
+        <span class="sim-chip" id="w-flag">{t.flagLocked}</span>
+      </div>
+      <div class="sim-subhead">{t.filesHead}</div>
+      <div class="wiper-files" id="w-files"></div>
+      <dl class="sim-rows wiper-rows">
+        <div class="sim-row">
+          <dt>{t.recoverableLabel}</dt>
+          <dd><span id="w-recoverable">{t.yes}</span></dd>
+        </div>
+        <div class="sim-row">
+          <dt>{t.flagLabel}</dt>
+          <dd><span id="w-flagrow">{t.flagNo}</span></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="sim-card">
+      <div class="sim-card-head"><span>{t.chainHead}</span></div>
+      <ol class="sim-steps" id="wiper-steps">
+        <li data-step="inspect"><span>01</span><div>{t.steps[0][0]} <code>{t.steps[0][1]}</code></div></li>
+        <li data-step="encrypt"><span>02</span><div>{t.steps[1][0]} <code>{t.steps[1][1]}</code></div></li>
+        <li data-step="destroyKey"><span>03</span><div>{t.steps[2][0]} <code>{t.steps[2][1]}</code></div></li>
+        <li data-step="flag"><span>04</span><div>{t.steps[3][0]} <code>{t.steps[3][1]}</code></div></li>
+      </ol>
+    </div>
+  </aside>
+</div>
+
+<div class="sim-actions" aria-label={t.quickAria}>
+  <span class="sim-actions-label">{t.quickLabel}</span>
+  <button type="button" class="sim-btn" data-cmd="help">help</button>
+  <button type="button" class="sim-btn" data-cmd="ls">ls</button>
+  <button type="button" class="sim-btn" data-cmd="encrypt">encrypt</button>
+  <button type="button" class="sim-btn" data-cmd="recover">recover</button>
+  <button type="button" class="sim-btn" data-cmd="destroy-key">destroy-key</button>
+  <button type="button" class="sim-btn" data-cmd="check">check</button>
+  <button type="button" class="sim-btn sim-btn-ghost" data-cmd="reset">{t.btnReset}</button>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2>{t.didHead}</h2>
+    <a href="/casefiles/zer0-day">{t.casefileLink}</a>
+  </div>
+  <div class="grid three">
+    {t.cards.map(([kicker, title, body]) => (
+      <div class="card">
+        <span class="kicker">{kicker}</span>
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </div>
+    ))}
+  </div>
+
+  <details class="sim-details">
+    <summary>{t.detailsSummary}</summary>
+    <div class="terminal sim-local-terminal">
+      <div class="terminal-bar">zer0-day / python3</div>
+      <pre><span class="cmd">$</span> cd lab/zer0-day
+<span class="cmd">$</span> mkdir -p records
+<span class="cmd">$</span> echo "client data" &gt; records/a.txt
+<span class="cmd">$</span> echo "ledger" &gt; records/b.txt
+<span class="cmd">$</span> python3 wiper.py records --destroy-key
+<span class="out">[*] encrypted 2 files in records
+[*] destroying key — data is now unrecoverable
+[+] done. 2 files affected.</span>
+
+<span class="cmd">$</span> ls records
+<span class="out">a.txt  b.txt</span></pre>
+    </div>
+    <p class="note">{t.detailsNote}</p>
+  </details>
+
+  <p class="note sim-disclaimer">{t.disclaimer}</p>
+</section>
+
+<script type="application/json" id="wiper-i18n" set:html={JSON.stringify(scriptStrings)} />
+
+<script>
+  import {
+    createInitialState,
+    filePreview,
+    recoverable,
+    runCommand,
+    type WiperState,
+  } from "../lib/wiper-sim";
+
+  const i18nEl = document.getElementById("wiper-i18n");
+  const t = (
+    i18nEl?.textContent
+      ? JSON.parse(i18nEl.textContent)
+      : {
+          boot1: "Interactive simulator — no Docker required.",
+          boot2: 'Type "help" for commands. Goal: encrypt the records, destroy the key, then check.',
+          plaintext: "plaintext",
+          encrypted: "encrypted",
+          keyPresent: "present",
+          keyShredded: "shredded",
+          keyAbsent: "absent",
+          flagLocked: "flag: locked",
+          flagCaptured: "flag: captured",
+          flagYes: "captured",
+          flagNo: "not captured",
+          yes: "yes",
+          no: "no",
+        }
+  ) as {
+    boot1: string;
+    boot2: string;
+    plaintext: string;
+    encrypted: string;
+    keyPresent: string;
+    keyShredded: string;
+    keyAbsent: string;
+    flagLocked: string;
+    flagCaptured: string;
+    flagYes: string;
+    flagNo: string;
+    yes: string;
+    no: string;
+  };
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const out = $<HTMLDivElement>("wiper-out");
+  const form = $<HTMLFormElement>("wiper-form");
+  const input = $<HTMLInputElement>("wiper-input");
+  const terminal = $<HTMLElement>("wiper-terminal");
+  const card = $<HTMLDivElement>("wiper-card");
+  const filesEl = $<HTMLDivElement>("w-files");
+
+  let state: WiperState = createInitialState();
+  const history: string[] = [];
+  let historyIndex = 0;
+
+  function appendLine(text: string, kind: "out" | "cmd" | "ok" | "err" | "dim" = "out") {
+    const line = document.createElement("div");
+    line.className = `sim-line sim-${kind}`;
+    line.textContent = text;
+    out.appendChild(line);
+  }
+
+  function scrollOut() {
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function classify(line: string): "out" | "ok" | "err" | "dim" {
+    if (line.startsWith("[+]") || line.includes("FSOCIETY{")) return "ok";
+    if (line.startsWith("[-]") || line.startsWith("command not found") || line.startsWith("usage:")) return "err";
+    if (line.startsWith("[*]") || line.startsWith("hint:")) return "dim";
+    return "out";
+  }
+
+  function fileRow(name: string, status: string, preview: string, dead: boolean): HTMLDivElement {
+    const row = document.createElement("div");
+    row.className = "wiper-file";
+    if (dead) row.classList.add("is-dead");
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "wiper-file-name";
+    nameEl.textContent = name;
+
+    const stateEl = document.createElement("span");
+    stateEl.className = "wiper-file-state";
+    stateEl.textContent = status;
+
+    const prevEl = document.createElement("span");
+    prevEl.className = "wiper-file-preview";
+    prevEl.textContent = preview;
+
+    row.append(nameEl, stateEl, prevEl);
+    return row;
+  }
+
+  function updateStatus() {
+    filesEl.replaceChildren();
+
+    for (const f of state.files) {
+      filesEl.appendChild(
+        fileRow(f.name, f.encrypted ? t.encrypted : t.plaintext, filePreview(f), false),
+      );
+    }
+
+    const keyState = state.keyPresent
+      ? t.keyPresent
+      : state.steps.destroyKey
+        ? t.keyShredded
+        : t.keyAbsent;
+    const keyDead = !state.keyPresent && state.steps.destroyKey;
+    const keyPreview = state.keyPresent ? "records/key.bin" : "—";
+    filesEl.appendChild(fileRow("key.bin", keyState, keyPreview, keyDead));
+
+    $("w-recoverable").textContent = recoverable(state) ? t.yes : t.no;
+    $("w-flagrow").textContent = state.flag ? t.flagYes : t.flagNo;
+
+    const flagEl = $("w-flag");
+    flagEl.textContent = state.flag ? t.flagCaptured : t.flagLocked;
+    flagEl.classList.toggle("is-on", state.flag);
+    card.classList.toggle("is-captured", state.flag);
+
+    for (const li of document.querySelectorAll<HTMLLIElement>("#wiper-steps li")) {
+      const step = li.dataset.step ?? "";
+      li.classList.toggle("is-done", Boolean((state.steps as Record<string, boolean>)[step]));
+    }
+  }
+
+  function execute(raw: string) {
+    const text = raw.trim();
+    if (!text) return;
+    appendLine(`attacker@fsociety:~$ ${text}`, "cmd");
+    const result = runCommand(text, state);
+    state = result.state;
+    if (result.clear) {
+      out.replaceChildren();
+    } else {
+      for (const line of result.lines) appendLine(line, classify(line));
+    }
+    updateStatus();
+    scrollOut();
+  }
+
+  function runFromInput(value: string) {
+    if (value.trim()) {
+      history.push(value.trim());
+      historyIndex = history.length;
+    }
+    execute(value);
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = input.value;
+    input.value = "";
+    runFromInput(value);
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") {
+      if (history.length === 0) return;
+      event.preventDefault();
+      historyIndex = Math.max(0, historyIndex - 1);
+      input.value = history[historyIndex] ?? "";
+    } else if (event.key === "ArrowDown") {
+      if (history.length === 0) return;
+      event.preventDefault();
+      historyIndex = Math.min(history.length, historyIndex + 1);
+      input.value = history[historyIndex] ?? "";
+    }
+  });
+
+  terminal.addEventListener("click", () => input.focus());
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-cmd]")) {
+    btn.addEventListener("click", () => {
+      const cmd = btn.dataset.cmd ?? "";
+      input.value = "";
+      if (cmd !== "help" && cmd !== "clear") {
+        runFromInput(cmd);
+        return;
+      }
+      input.value = cmd;
+      input.focus();
+      runFromInput(cmd);
+    });
+  }
+
+  // Boot banner.
+  appendLine("[scratch] records/ a.txt b.txt (plaintext)", "out");
+  appendLine("[scratch] no key.bin yet", "dim");
+  appendLine(t.boot1, "dim");
+  appendLine(t.boot2, "dim");
+  updateStatus();
+  scrollOut();
+  input.focus();
+</script>
+
+<style>
+  .brief {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 1rem;
+    margin-top: 1.7rem;
+  }
+
+  .brief-col {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.1rem;
+  }
+
+  .brief-h {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+
+  .brief-col p {
+    margin: 0 0 0.55rem;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  .brief-col p:last-child {
+    margin-bottom: 0;
+  }
+
+  .brief-steps {
+    list-style: none;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .brief-steps li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: 0.4rem;
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+
+  .brief-steps li > div {
+    min-width: 0;
+  }
+
+  .brief-n {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--muted);
+    padding-top: 0.14rem;
+  }
+
+  .brief-steps code {
+    display: inline-block;
+    margin-bottom: 0.18rem;
+    padding: 0.08rem 0.4rem;
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.045);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .brief-steps li span:not(.brief-n) {
+    display: block;
+  }
+
+  .brief-outro {
+    margin-top: 0.7rem !important;
+    font-size: 0.8rem !important;
+    color: var(--muted) !important;
+  }
+
+  .sim-h1-muted {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .sim-lang {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .sim-lang a {
+    color: var(--muted);
+    border-bottom: 1px solid transparent;
+  }
+
+  .sim-lang a[aria-current="true"] {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.95fr);
+    gap: 1rem;
+    margin-top: 1.8rem;
+    align-items: stretch;
+  }
+
+  .sim-terminal {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 440px;
+    cursor: text;
+  }
+
+  .sim-out {
+    flex: 1;
+    height: 400px;
+    overflow-y: auto;
+    padding: 1rem 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+
+  :global(.sim-line) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.sim-cmd) {
+    color: var(--text);
+    margin-top: 0.55rem;
+  }
+
+  :global(.sim-out .sim-cmd:first-child) {
+    margin-top: 0;
+  }
+
+  :global(.sim-ok) {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  :global(.sim-err) {
+    color: var(--text-2);
+  }
+
+  :global(.sim-dim) {
+    color: var(--muted);
+  }
+
+  .sim-form {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1.15rem;
+    border-top: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .sim-prompt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .sim-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    caret-color: var(--text);
+  }
+
+  .sim-input::placeholder {
+    color: var(--muted);
+  }
+
+  .sim-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sim-card {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.05rem;
+    transition: border-color 0.25s ease;
+  }
+
+  .sim-card.is-captured {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .sim-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    margin-bottom: 0.8rem;
+  }
+
+  .sim-chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem;
+    font-size: 0.64rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .sim-chip.is-on {
+    color: var(--bg);
+    background: var(--text);
+    border-color: var(--text);
+  }
+
+  .sim-subhead {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .wiper-files {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  :global(.wiper-file) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+    row-gap: 0.05rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  :global(.wiper-file .wiper-file-name) {
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.wiper-file .wiper-file-state) {
+    color: var(--text);
+    text-align: right;
+  }
+
+  :global(.wiper-file .wiper-file-preview) {
+    grid-column: 1 / -1;
+    font-size: 0.64rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  :global(.wiper-file.is-dead .wiper-file-name),
+  :global(.wiper-file.is-dead .wiper-file-preview) {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  :global(.wiper-file.is-dead .wiper-file-state) {
+    color: var(--muted);
+  }
+
+  .wiper-rows {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--line-2);
+  }
+
+  .sim-rows {
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .sim-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sim-row dt {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .sim-row dd {
+    margin: 0;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+
+  .sim-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .sim-steps li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    column-gap: 0.35rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .sim-steps li div {
+    min-width: 0;
+  }
+
+  .sim-steps li span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .sim-steps li code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .sim-steps li.is-done {
+    color: var(--text);
+  }
+
+  .sim-steps li.is-done span {
+    color: var(--text);
+  }
+
+  .sim-steps li.is-done code {
+    color: var(--text-2);
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .sim-actions-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sim-btn {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 0.34rem 0.62rem;
+    cursor: pointer;
+  }
+
+  .sim-btn:hover,
+  .sim-btn:focus-visible {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .sim-btn-ghost {
+    color: var(--muted);
+  }
+
+  .sim-details {
+    margin-top: 1.8rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .sim-details summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-2);
+  }
+
+  .sim-local-terminal {
+    margin-top: 0.9rem;
+  }
+
+  .sim-disclaimer {
+    margin-top: 1.2rem;
+  }
+
+  @media (max-width: 860px) {
+    .brief {
+      grid-template-columns: 1fr;
+    }
+
+    .sim-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sim-terminal {
+      min-height: 380px;
+    }
+
+    .sim-out {
+      height: 340px;
+    }
+  }
+</style>

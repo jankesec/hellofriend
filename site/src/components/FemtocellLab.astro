@@ -1,0 +1,1018 @@
+---
+interface Props {
+  lang?: "en" | "tr";
+}
+
+const { lang = "en" } = Astro.props;
+
+const copy = {
+  en: {
+    lead: "Run the femtocell / IMSI catcher hunt right here. Passively scan GSM900 for cells, inspect the broadcast fields of a legitimate tower and a rogue base station, flag the catcher, and check the flag. No SDR, no install — the radio is simulated in your browser.",
+    bar: "observer@femtocell · interactive (simulated)",
+    briefAria: "Scenario briefing",
+    showHead: "Where it happens in the show",
+    showP1: "Season 2, episodes eps2.3_logic_b0mb.hc and eps2.4_m4ster-s1ave.aes. In Elliot's cold-open plan, Android zero-days are delivered through a hacked femtocell — \"my personal cell tower\" — that phones join automatically, with no prompt and no icon.",
+    showP2: "Angela carries the gear into E Corp and plants it on the 23rd floor where the FBI field office sits: a battery backup into a power strip, the femtocell into a network switch. Across the street, Darlene aims a cantenna at the building and pulls the collected data over a hidden Wi-Fi network. The femtocell runs an OpenWRT-based web UI.",
+    labHead: "What you will do here",
+    labIntro: "You play the passive observer step by step. Each command is one technical move behind the scene:",
+    labSteps: [
+      ["scan", "Passively list GSM900 cells the way grgsm_scanner -b GSM900 does: ARFCN, frequency, Cell ID, LAC, cipher, neighbors."],
+      ["inspect 42", "Inspect the legitimate cell: LAC 1001, Cell ID 42, cipher A5/3, three neighbors (ARFCN 34, 40, 51), risk 0/100."],
+      ["inspect 77777", "Inspect the rogue cell: LAC 9999, Cell ID 77777, cipher A5/0, no neighbors — four tells, risk 90/100."],
+      ["flag 77777", "Report the rogue cell as an IMSI catcher / rogue base station."],
+      ["check", "Verify the report and print the flag."],
+    ],
+    labOutro: "tx is refused (passive lab only), reset restores the radio state, and the real lab in lab/femtocell is passive only: Path A runs gr-gsm + RTL-SDR, Path B reads an annotated sample.",
+    bootHint: "Type \"help\" or \"scan\" to list GSM900 cells. Transmitting is refused — passive receive only.",
+    terminalAria: "Femtocell interactive terminal",
+    outAria: "Terminal output",
+    inputAria: "Simulator command",
+    placeholder: 'type "help"',
+    sideAria: "Phone radio state",
+    cardHead: "Phone radio",
+    flagLocked: "flag: locked",
+    flagCaptured: "flag: captured",
+    servingCell: "Serving cell",
+    cipher: "Cipher",
+    neighbors: "Neighbors",
+    riskScore: "Risk score",
+    verdict: "Verdict",
+    servingNone: "none",
+    neighborsNone: "none",
+    verdictUnknown: "unknown",
+    verdictLegit: "legitimate",
+    verdictRogue: "likely rogue",
+    cellsHead: "GSM900 cells",
+    statusUninspected: "not inspected yet",
+    statusLegit: "legit · inspected",
+    statusRogue: "likely rogue · inspected",
+    chainHead: "Attack chain",
+    steps: [
+      ["Scan GSM900 passively", "scan"],
+      ["Inspect legit cell 42", "inspect 42"],
+      ["Inspect rogue cell 77777", "inspect 77777"],
+      ["Flag 77777 and verify", "flag 77777 → check"],
+    ],
+    quickLabel: "quick:",
+    btnReset: "reset",
+    quickAria: "Quick commands",
+    didHead: "What you just did",
+    casefileLink: "casefile →",
+    cards: [
+      [
+        "01 / one-way trust",
+        "The phone never checks the tower",
+        "In 2G GSM the network authenticates the phone, but the phone never authenticates the network — spoofing a real operator's MCC/MNC is enough (CWE-290), and a catcher can decline to encrypt or authenticate (CWE-306). A5/1 has been broken for years, and a rogue cell can force A5/0 (no encryption) while impersonating the tower (T1557) and sniffing the traffic (T1040).",
+      ],
+      [
+        "02 / real-world basis",
+        "iSEC Partners, Black Hat USA 2013",
+        "Tom Ritter, Doug DePerry, and Andrew Rahimi presented \"I Can Hear You Now\": they rooted Verizon's consumer Samsung femtocells (SCS2U01 / SCS-26UC4) and used one to intercept voice, SMS, and data, run an active man-in-the-middle attack including SSL stripping, and clone a handset without physical access. Ritter called the femtocell \"just a small Linux computer\", and the show's technical consultant Kor Adana confirmed the hack was modeled on that research.",
+      ],
+      [
+        "03 / detection & defense",
+        "Four tells, then fix the trust model",
+        "A rogue cell announces itself through an unknown Cell ID or LAC, a sudden serving-cell change, an empty neighbor list, and a weak or absent cipher — SnoopSnitch scores these on rooted Qualcomm phones, SeaGlass spreads sensors city-wide, and the lab's Sigma rule imsi-catcher.yml flags the same attaches. The fix is carrier-side registration and whitelisting of femtocells, preferring UMTS/LTE mutual authentication, and disabling 2G or treating a forced downgrade to 2G as an event.",
+      ],
+    ],
+    detailsSummary: "Run the passive lab locally",
+    detailsNote: "The passive walkthrough lives in lab/femtocell of the hellofriend repository: Path A uses gr-gsm + an RTL-SDR receive-only dongle, Path B uses the annotated sample with no hardware. The lab ships a Sigma rule at detections/imsi-catcher.yml flagging attaches to unknown cells or LACs, cells with no neighbors, and weak ciphers (A5/0, A5/1).",
+    disclaimer: "This page is an educational simulation. The real lab is passive receive only: cellular spectrum is licensed, transmitting without a license is illegal, and intercepting other people's traffic is a crime.",
+  },
+  tr: {
+    lead: "Femtocell / IMSI catcher avını doğrudan burada çalıştır. GSM900'ü pasif olarak tara, meşru bir kule ile rogue bir base station'ın broadcast alanlarını incele, catcher'ı flag'le ve flag'i doğrula. SDR yok, kurulum yok — radyo tarayıcında simüle edilir.",
+    bar: "observer@femtocell · etkileşimli (simülasyon)",
+    briefAria: "Senaryo özeti",
+    showHead: "Dizide nerede geçiyor?",
+    showP1: "2. sezon, eps2.3_logic_b0mb.hc ve eps2.4_m4ster-s1ave.aes bölümleri. Elliot'ın cold-open planında Android zero-day'ler hack'lenmiş bir femtocell — \"kişisel cep kulem\" — üzerinden teslim edilir; telefonlar hiçbir uyarı veya simge olmadan bu hücreye otomatik katılır.",
+    showP2: "Angela ekipmanı E Corp'a sokup FBI field office'in bulunduğu 23. kata kurar: battery backup bir power strip'e, femtocell bir network switch'e bağlanır. Karşı sokaktaki Darlene cantenna'yı binaya doğrultup toplanan veriyi gizli bir Wi-Fi ağı üzerinden çeker. Femtocell OpenWRT tabanlı bir web UI çalıştırır.",
+    labHead: "Burada ne yapacaksın?",
+    labIntro: "Pasif gözlemciyi adım adım sen oynuyorsun. Her komut, sahnenin arkasındaki bir teknik hamle:",
+    labSteps: [
+      ["scan", "GSM900 hücrelerini grgsm_scanner -b GSM900 gibi pasif olarak listele: ARFCN, frekans, Cell ID, LAC, cipher, neighbors."],
+      ["inspect 42", "Meşru hücreyi incele: LAC 1001, Cell ID 42, cipher A5/3, üç neighbor (ARFCN 34, 40, 51), risk 0/100."],
+      ["inspect 77777", "Rogue hücreyi incele: LAC 9999, Cell ID 77777, cipher A5/0, neighbor yok — dört tell, risk 90/100."],
+      ["flag 77777", "Rogue hücreyi IMSI catcher / rogue base station olarak bildir."],
+      ["check", "Bildirimi doğrula ve flag'i yazdır."],
+    ],
+    labOutro: "tx reddedilir (yalnızca pasif lab), reset radyo durumunu sıfırlar; lab/femtocell içindeki gerçek lab da pasiftir: Path A gr-gsm + RTL-SDR çalıştırır, Path B açıklamalı örneği okur.",
+    bootHint: "GSM900 hücrelerini listelemek için \"help\" veya \"scan\" yaz. Transmit reddedilir — yalnızca pasif alım.",
+    terminalAria: "Femtocell etkileşimli terminali",
+    outAria: "Terminal çıktısı",
+    inputAria: "Simülatör komutu",
+    placeholder: '"help" yaz',
+    sideAria: "Telefon radyosu durumu",
+    cardHead: "Telefon radyosu",
+    flagLocked: "flag: kilitli",
+    flagCaptured: "flag: alındı",
+    servingCell: "Serving cell",
+    cipher: "Cipher",
+    neighbors: "Neighbors",
+    riskScore: "Risk skoru",
+    verdict: "Verdict",
+    servingNone: "yok",
+    neighborsNone: "yok",
+    verdictUnknown: "bilinmiyor",
+    verdictLegit: "meşru",
+    verdictRogue: "muhtemel rogue",
+    cellsHead: "GSM900 hücreleri",
+    statusUninspected: "henüz incelenmedi",
+    statusLegit: "meşru · incelendi",
+    statusRogue: "muhtemel rogue · incelendi",
+    chainHead: "Saldırı zinciri",
+    steps: [
+      ["GSM900'ü pasif tara", "scan"],
+      ["Meşru hücre 42'yi incele", "inspect 42"],
+      ["Rogue hücre 77777'yi incele", "inspect 77777"],
+      ["77777'yi flag'le ve doğrula", "flag 77777 → check"],
+    ],
+    quickLabel: "hızlı:",
+    btnReset: "sıfırla",
+    quickAria: "Hızlı komutlar",
+    didHead: "Az önce ne yaptın",
+    casefileLink: "casefile →",
+    cards: [
+      [
+        "01 / tek yönlü güven",
+        "Telefon kuleyi hiç doğrulamaz",
+        "2G GSM'de ağ telefonu doğrular, ama telefon ağı asla doğrulamaz — gerçek bir operatörün MCC/MNC'sini taklit etmek yeterlidir (CWE-290) ve bir catcher şifrelemeyi veya kimlik doğrulamayı reddedebilir (CWE-306). A5/1 yıllardır kırık ve rogue bir hücre, kuleyi taklit ederek (T1557) trafiği dinlerken (T1040) A5/0'a (şifreleme yok) zorlayabilir.",
+      ],
+      [
+        "02 / gerçek dünya temeli",
+        "iSEC Partners, Black Hat USA 2013",
+        "Tom Ritter, Doug DePerry ve Andrew Rahimi \"I Can Hear You Now\" sunumunu yaptı: Verizon'un tüketici Samsung femtocell'lerini (SCS2U01 / SCS-26UC4) root'layıp ses, SMS ve veriyi ele geçirmek, SSL stripping dahil aktif man-in-the-middle saldırısı yapmak ve fiziksel erişim olmadan bir telefonu klonlamak için kullandılar. Ritter femtocell'e \"just a small Linux computer\" dedi; dizinin teknik danışmanı Kor Adana da hack'in bu araştırmadan modellendiğini doğruladı.",
+      ],
+      [
+        "03 / tespit ve savunma",
+        "Dört tell, sonra güven modelini düzelt",
+        "Rogue bir hücre kendini bilinmeyen bir Cell ID veya LAC, ani serving-cell değişimi, boş neighbor listesi ve zayıf ya da hiç olmayan cipher ile belli eder — SnoopSnitch bunları root'lu Qualcomm telefonlarda puanlar, SeaGlass sensörleri şehir ölçeğine yayar ve lab'ın Sigma kuralı imsi-catcher.yml aynı attach'leri işaretler. Çözüm, carrier tarafında femtocell registration/whitelisting, UMTS/LTE mutual authentication'ı tercih etmek ve 2G'yi kapatmak ya da 2G'ye zorla downgrade'i bir olay olarak ele almaktır.",
+      ],
+    ],
+    detailsSummary: "Pasif lab'ı yerelde çalıştır",
+    detailsNote: "Pasif walkthrough hellofriend deposunda lab/femtocell altındadır: Path A gr-gsm + RTL-SDR (receive-only) dongle kullanır, Path B donanımsız açıklamalı örneği okur. Lab, detections/imsi-catcher.yml altında bilinmeyen cell veya LAC'lere, neighbor'ı olmayan hücrelere ve zayıf cipher'lara (A5/0, A5/1) yapılan attach'leri işaretleyen bir Sigma kuralı içerir.",
+    disclaimer: "Bu sayfa eğitim amaçlı bir simülasyondur. Gerçek lab yalnızca pasif alım yapar: hücresel spektrum lisanslıdır, lisanssız transmit yasa dışıdır ve başkalarının trafiğini ele geçirmek suçtur.",
+  },
+};
+
+const t = copy[lang];
+const scriptStrings = {
+  bootHint: t.bootHint,
+  flagLocked: t.flagLocked,
+  flagCaptured: t.flagCaptured,
+  servingNone: t.servingNone,
+  neighborsNone: t.neighborsNone,
+  verdictUnknown: t.verdictUnknown,
+  verdictLegit: t.verdictLegit,
+  verdictRogue: t.verdictRogue,
+  statusUninspected: t.statusUninspected,
+  statusLegit: t.statusLegit,
+  statusRogue: t.statusRogue,
+};
+---
+
+<div class="sim-lang" aria-label="Language">
+  <a href="/lab/femtocell/" aria-current={lang === "en" ? "true" : undefined}>EN</a>
+  <span>·</span>
+  <a href="/tr/lab/femtocell/" aria-current={lang === "tr" ? "true" : undefined}>TR</a>
+</div>
+
+<a href="/lab/" class="eyebrow">← lab</a>
+<h1>Femtocell <span class="sim-h1-muted">{lang === "tr" ? "· tarayıcı lab'ı" : "· browser lab"}</span></h1>
+<p class="lead">{t.lead}</p>
+
+<section class="brief" aria-label={t.briefAria}>
+  <div class="brief-col">
+    <h2 class="brief-h">{t.showHead}</h2>
+    <p>{t.showP1}</p>
+    <p>{t.showP2}</p>
+  </div>
+  <div class="brief-col">
+    <h2 class="brief-h">{t.labHead}</h2>
+    <p>{t.labIntro}</p>
+    <ol class="brief-steps">
+      {t.labSteps.map(([cmd, desc], i) => (
+        <li>
+          <span class="brief-n">{String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <code>{cmd}</code>
+            <span>{desc}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="brief-outro">{t.labOutro}</p>
+  </div>
+</section>
+
+<div class="sim-grid">
+  <section class="terminal sim-terminal" id="femto-terminal" aria-label={t.terminalAria}>
+    <div class="terminal-bar">{t.bar}</div>
+    <div class="sim-out" id="femto-out" role="log" aria-live="polite" aria-label={t.outAria}></div>
+    <form class="sim-form" id="femto-form" autocomplete="off">
+      <label class="sim-prompt" for="femto-input">observer@femtocell:~$</label>
+      <input
+        class="sim-input"
+        id="femto-input"
+        name="cmd"
+        type="text"
+        inputmode="text"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        aria-label={t.inputAria}
+        placeholder={t.placeholder}
+      />
+    </form>
+  </section>
+
+  <aside class="sim-side" aria-label={t.sideAria}>
+    <div class="sim-card" id="femto-card">
+      <div class="sim-card-head">
+        <span>{t.cardHead}</span>
+        <span class="sim-chip" id="femto-flag">{t.flagLocked}</span>
+      </div>
+      <dl class="sim-rows">
+        <div class="sim-row">
+          <dt>{t.servingCell}</dt>
+          <dd id="femto-serving">{t.servingNone}</dd>
+        </div>
+        <div class="sim-row">
+          <dt>{t.cipher}</dt>
+          <dd id="femto-cipher">—</dd>
+        </div>
+        <div class="sim-row">
+          <dt>{t.neighbors}</dt>
+          <dd id="femto-neighbors">—</dd>
+        </div>
+        <div class="sim-row">
+          <dt>{t.riskScore}</dt>
+          <dd id="femto-risk">—</dd>
+        </div>
+        <div class="sim-row">
+          <dt>{t.verdict}</dt>
+          <dd><span class="femto-verdict" id="femto-verdict" data-state="unknown">{t.verdictUnknown}</span></dd>
+        </div>
+      </dl>
+      <div class="sim-subhead femto-subhead">{t.cellsHead}</div>
+      <div class="femto-cells" id="femto-cells"></div>
+    </div>
+
+    <div class="sim-card">
+      <div class="sim-card-head"><span>{t.chainHead}</span></div>
+      <ol class="sim-steps" id="femto-steps">
+        <li data-step="scan"><span>01</span><div>{t.steps[0][0]} <code>{t.steps[0][1]}</code></div></li>
+        <li data-step="inspectLegit"><span>02</span><div>{t.steps[1][0]} <code>{t.steps[1][1]}</code></div></li>
+        <li data-step="inspectRogue"><span>03</span><div>{t.steps[2][0]} <code>{t.steps[2][1]}</code></div></li>
+        <li data-step="flag"><span>04</span><div>{t.steps[3][0]} <code>{t.steps[3][1]}</code></div></li>
+      </ol>
+    </div>
+  </aside>
+</div>
+
+<div class="sim-actions" aria-label={t.quickAria}>
+  <span class="sim-actions-label">{t.quickLabel}</span>
+  <button type="button" class="sim-btn" data-cmd="scan">scan</button>
+  <button type="button" class="sim-btn" data-cmd="inspect 42">inspect 42</button>
+  <button type="button" class="sim-btn" data-cmd="inspect 77777">inspect 77777</button>
+  <button type="button" class="sim-btn" data-cmd="flag 77777">flag 77777</button>
+  <button type="button" class="sim-btn" data-cmd="check">check</button>
+  <button type="button" class="sim-btn sim-btn-ghost" data-cmd="reset">{t.btnReset}</button>
+  <button type="button" class="sim-btn sim-btn-ghost" data-cmd="help">help</button>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2>{t.didHead}</h2>
+    <a href="/casefiles/femtocell">{t.casefileLink}</a>
+  </div>
+  <div class="grid three">
+    {t.cards.map(([kicker, title, body]) => (
+      <div class="card">
+        <span class="kicker">{kicker}</span>
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </div>
+    ))}
+  </div>
+
+  <details class="sim-details">
+    <summary>{t.detailsSummary}</summary>
+    <div class="terminal sim-local-terminal">
+      <div class="terminal-bar">femtocell / passive receive only</div>
+      <pre><span class="cmd">$</span> cd lab/femtocell
+<span class="cmd">$</span> rtl_test -t
+<span class="out">Found 1 device(s):
+  0:  Realtek, RTL2838UHIDIR, SN: 00000001
+Sampling at 2048000 S/s.</span>
+
+<span class="cmd">$</span> grgsm_scanner -b GSM900
+<span class="out">ARFCN: 25   Freq: 939.4M
+ARFCN: 34   Freq: 941.2M</span>
+
+<span class="cmd">$</span> grgsm_livemon -f 939.4M -g 40
+<span class="out">MCC: 262  MNC: 02   LAC: 1001   Cell ID: 42
+SI3: ... Cell Identity: 42 ...
+SI2ter/neighbors: ARFCN 34, 40, 51
+
+# LEGITIMATE cell
+MCC=262 MNC=02 LAC=1001 CellID=42
+Cipher: A5/3
+Neighbors: ARFCN 34, 40, 51
+
+# ROGUE (IMSI catcher / femtocell) — the tells
+MCC=262 MNC=02 LAC=9999 CellID=77777   # LAC/CellID not in operator inventory
+Cipher: A5/0                            # no encryption at all
+Neighbors: (none)                       # keeps the phone pinned to the catcher</span></pre>
+    </div>
+    <p class="note">{t.detailsNote}</p>
+  </details>
+
+  <p class="note sim-disclaimer">{t.disclaimer}</p>
+</section>
+
+<script type="application/json" id="femto-i18n" set:html={JSON.stringify(scriptStrings)} />
+
+<script>
+  import {
+    CELLS,
+    createInitialState,
+    runCommand,
+    type FemtoState,
+  } from "../lib/femto-sim";
+
+  const i18nEl = document.getElementById("femto-i18n");
+  const t = (
+    i18nEl?.textContent
+      ? JSON.parse(i18nEl.textContent)
+      : {
+          bootHint: 'Type "help" or "scan" to list GSM900 cells. Transmitting is refused — passive receive only.',
+          flagLocked: "flag: locked",
+          flagCaptured: "flag: captured",
+          servingNone: "none",
+          neighborsNone: "none",
+          verdictUnknown: "unknown",
+          verdictLegit: "legitimate",
+          verdictRogue: "likely rogue",
+          statusUninspected: "not inspected yet",
+          statusLegit: "legit · inspected",
+          statusRogue: "likely rogue · inspected",
+        }
+  ) as {
+    bootHint: string;
+    flagLocked: string;
+    flagCaptured: string;
+    servingNone: string;
+    neighborsNone: string;
+    verdictUnknown: string;
+    verdictLegit: string;
+    verdictRogue: string;
+    statusUninspected: string;
+    statusLegit: string;
+    statusRogue: string;
+  };
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const out = $<HTMLDivElement>("femto-out");
+  const form = $<HTMLFormElement>("femto-form");
+  const input = $<HTMLInputElement>("femto-input");
+  const terminal = $<HTMLElement>("femto-terminal");
+  const card = $<HTMLDivElement>("femto-card");
+  const cellsEl = $<HTMLDivElement>("femto-cells");
+
+  let state: FemtoState = createInitialState();
+  const history: string[] = [];
+  let historyIndex = 0;
+
+  function appendLine(text: string, kind: "out" | "cmd" | "ok" | "err" | "dim" = "out") {
+    const line = document.createElement("div");
+    line.className = `sim-line sim-${kind}`;
+    line.textContent = text;
+    out.appendChild(line);
+  }
+
+  function scrollOut() {
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function classify(line: string): "out" | "ok" | "err" | "dim" {
+    if (line.startsWith("[+]") || line.includes("FSOCIETY{")) return "ok";
+    if (
+      line.startsWith("[-]") ||
+      line.startsWith("[!]") ||
+      line.startsWith("command not found") ||
+      line.startsWith("no such cell")
+    ) {
+      return "err";
+    }
+    if (line.startsWith("[*]") || line.startsWith("[sdr]")) return "dim";
+    return "out";
+  }
+
+  function updateStatus() {
+    const serving = CELLS.find((c) => c.kind === state.serving) ?? null;
+
+    $("femto-serving").textContent = serving ? `Cell ID ${serving.cellId}` : t.servingNone;
+    $("femto-cipher").textContent = serving ? serving.cipher : "—";
+    $("femto-neighbors").textContent = serving
+      ? serving.neighbors.length > 0
+        ? String(serving.neighbors.length)
+        : t.neighborsNone
+      : "—";
+    $("femto-risk").textContent = serving ? `${serving.score}/100` : "—";
+
+    const verdictEl = $("femto-verdict");
+    const verdictState = serving ? serving.kind : "unknown";
+    verdictEl.textContent = serving
+      ? serving.kind === "legit"
+        ? t.verdictLegit
+        : t.verdictRogue
+      : t.verdictUnknown;
+    verdictEl.dataset.state = verdictState;
+
+    cellsEl.replaceChildren();
+    for (const cell of CELLS) {
+      const inspected = Boolean(state.inspected[cell.kind]);
+      const row = document.createElement("div");
+      row.className = "femto-cell";
+      row.dataset.state = inspected ? cell.kind : "uninspected";
+
+      const id = document.createElement("span");
+      id.className = "femto-cell-id";
+      id.textContent = `Cell ID ${cell.cellId}`;
+
+      const meta = document.createElement("span");
+      meta.className = "femto-cell-meta";
+      meta.textContent = `ARFCN ${cell.arfcn} · ${cell.freqMhz.toFixed(1)} MHz`;
+
+      const st = document.createElement("span");
+      st.className = "femto-cell-state";
+      st.textContent = inspected
+        ? cell.kind === "legit"
+          ? t.statusLegit
+          : t.statusRogue
+        : t.statusUninspected;
+
+      row.append(id, meta, st);
+      cellsEl.appendChild(row);
+    }
+
+    const flagEl = $("femto-flag");
+    flagEl.textContent = state.flag ? t.flagCaptured : t.flagLocked;
+    flagEl.classList.toggle("is-on", state.flag);
+    card.classList.toggle("is-captured", state.flag);
+    card.classList.toggle("is-rogue", state.serving === "rogue");
+
+    for (const li of document.querySelectorAll<HTMLLIElement>("#femto-steps li")) {
+      const step = li.dataset.step ?? "";
+      li.classList.toggle("is-done", Boolean((state.steps as Record<string, boolean>)[step]));
+    }
+  }
+
+  function execute(raw: string) {
+    const text = raw.trim();
+    if (!text) return;
+    appendLine(`observer@femtocell:~$ ${text}`, "cmd");
+    const result = runCommand(text, state);
+    state = result.state;
+    if (result.clear) {
+      out.replaceChildren();
+    } else {
+      for (const line of result.lines) appendLine(line, classify(line));
+    }
+    updateStatus();
+    scrollOut();
+  }
+
+  function runFromInput(value: string) {
+    if (value.trim()) {
+      history.push(value.trim());
+      historyIndex = history.length;
+    }
+    execute(value);
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = input.value;
+    input.value = "";
+    runFromInput(value);
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") {
+      if (history.length === 0) return;
+      event.preventDefault();
+      historyIndex = Math.max(0, historyIndex - 1);
+      input.value = history[historyIndex] ?? "";
+    } else if (event.key === "ArrowDown") {
+      if (history.length === 0) return;
+      event.preventDefault();
+      historyIndex = Math.min(history.length, historyIndex + 1);
+      input.value = history[historyIndex] ?? "";
+    }
+  });
+
+  terminal.addEventListener("click", () => input.focus());
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-cmd]")) {
+    btn.addEventListener("click", () => {
+      const cmd = btn.dataset.cmd ?? "";
+      input.value = "";
+      runFromInput(cmd);
+    });
+  }
+
+  // Boot banner.
+  appendLine("[sdr] passive receive only — no transmission", "out");
+  appendLine("[sdr] GSM900 downlink scan ready (grgsm_scanner -b GSM900)", "out");
+  appendLine(t.bootHint, "dim");
+  updateStatus();
+  scrollOut();
+  input.focus();
+</script>
+
+<style>
+  .brief {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 1rem;
+    margin-top: 1.7rem;
+  }
+
+  .brief-col {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.1rem;
+  }
+
+  .brief-h {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+
+  .brief-col p {
+    margin: 0 0 0.55rem;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  .brief-col p:last-child {
+    margin-bottom: 0;
+  }
+
+  .brief-steps {
+    list-style: none;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .brief-steps li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: 0.4rem;
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+
+  .brief-steps li > div {
+    min-width: 0;
+  }
+
+  .brief-n {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--muted);
+    padding-top: 0.14rem;
+  }
+
+  .brief-steps code {
+    display: inline-block;
+    margin-bottom: 0.18rem;
+    padding: 0.08rem 0.4rem;
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.045);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .brief-steps li span:not(.brief-n) {
+    display: block;
+  }
+
+  .brief-outro {
+    margin-top: 0.7rem !important;
+    font-size: 0.8rem !important;
+    color: var(--muted) !important;
+  }
+
+  .sim-h1-muted {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .sim-lang {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .sim-lang a {
+    color: var(--muted);
+    border-bottom: 1px solid transparent;
+  }
+
+  .sim-lang a[aria-current="true"] {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.95fr);
+    gap: 1rem;
+    margin-top: 1.8rem;
+    align-items: stretch;
+  }
+
+  .sim-terminal {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 440px;
+    cursor: text;
+  }
+
+  .sim-out {
+    flex: 1;
+    height: 400px;
+    overflow-y: auto;
+    padding: 1rem 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+
+  :global(.sim-line) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.sim-cmd) {
+    color: var(--text);
+    margin-top: 0.55rem;
+  }
+
+  :global(.sim-out .sim-cmd:first-child) {
+    margin-top: 0;
+  }
+
+  :global(.sim-ok) {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  :global(.sim-err) {
+    color: var(--text-2);
+  }
+
+  :global(.sim-dim) {
+    color: var(--muted);
+  }
+
+  .sim-form {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1.15rem;
+    border-top: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .sim-prompt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .sim-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    caret-color: var(--text);
+  }
+
+  .sim-input::placeholder {
+    color: var(--muted);
+  }
+
+  .sim-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sim-card {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.05rem;
+    transition: border-color 0.25s ease;
+  }
+
+  .sim-card.is-rogue {
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .sim-card.is-captured {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .sim-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    margin-bottom: 0.8rem;
+  }
+
+  .sim-chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem;
+    font-size: 0.64rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .sim-chip.is-on {
+    color: var(--bg);
+    background: var(--text);
+    border-color: var(--text);
+  }
+
+  .sim-rows {
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .sim-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sim-row dt {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .sim-row dd {
+    margin: 0;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+
+  .femto-verdict[data-state="unknown"] {
+    color: var(--muted);
+  }
+
+  .femto-verdict[data-state="legit"] {
+    color: var(--text-2);
+  }
+
+  .femto-verdict[data-state="rogue"] {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .sim-subhead {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .femto-subhead {
+    margin-top: 0.85rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line-2);
+  }
+
+  .femto-cells {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  :global(.femto-cell) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+    row-gap: 0.05rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  :global(.femto-cell .femto-cell-id) {
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.femto-cell .femto-cell-meta) {
+    color: var(--muted);
+    text-align: right;
+    font-size: 0.64rem;
+  }
+
+  :global(.femto-cell .femto-cell-state) {
+    grid-column: 1 / -1;
+    font-size: 0.64rem;
+    color: var(--muted);
+  }
+
+  :global(.femto-cell[data-state="legit"]) {
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+
+  :global(.femto-cell[data-state="legit"] .femto-cell-state) {
+    color: var(--text-2);
+  }
+
+  :global(.femto-cell[data-state="rogue"]) {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  :global(.femto-cell[data-state="rogue"] .femto-cell-id),
+  :global(.femto-cell[data-state="rogue"] .femto-cell-state) {
+    color: var(--text);
+  }
+
+  :global(.femto-cell[data-state="rogue"] .femto-cell-state) {
+    font-weight: 500;
+  }
+
+  .sim-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .sim-steps li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    column-gap: 0.35rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .sim-steps li div {
+    min-width: 0;
+  }
+
+  .sim-steps li span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .sim-steps li code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .sim-steps li.is-done {
+    color: var(--text);
+  }
+
+  .sim-steps li.is-done span {
+    color: var(--text);
+  }
+
+  .sim-steps li.is-done code {
+    color: var(--text-2);
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .sim-actions-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sim-btn {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 0.34rem 0.62rem;
+    cursor: pointer;
+  }
+
+  .sim-btn:hover,
+  .sim-btn:focus-visible {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .sim-btn-ghost {
+    color: var(--muted);
+  }
+
+  .sim-details {
+    margin-top: 1.8rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .sim-details summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-2);
+  }
+
+  .sim-local-terminal {
+    margin-top: 0.9rem;
+  }
+
+  .sim-disclaimer {
+    margin-top: 1.2rem;
+  }
+
+  @media (max-width: 860px) {
+    .brief {
+      grid-template-columns: 1fr;
+    }
+
+    .sim-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sim-terminal {
+      min-height: 380px;
+    }
+
+    .sim-out {
+      height: 340px;
+    }
+  }
+</style>

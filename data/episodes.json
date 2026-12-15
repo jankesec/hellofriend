@@ -78,7 +78,13 @@
         }
       ],
       "article": "content/casefiles/hello-friend.md",
-      "lab": null,
+      "lab": {
+        "path": "lab/hello-friend",
+        "kind": "walkthrough",
+        "difficulty": "beginner",
+        "duration": "20 min",
+        "entry": "see walkthrough: OSINT -> capture -> crack (own network only)"
+      },
       "walkthrough": "lab/hello-friend/README.md",
       "detections": [
         "lab/hello-friend/detections/wifi-auth-failures.yml"
@@ -129,7 +135,13 @@
         }
       ],
       "article": "content/casefiles/zer0-day.md",
-      "lab": null,
+      "lab": {
+        "path": "lab/zer0-day",
+        "kind": "walkthrough",
+        "difficulty": "beginner",
+        "duration": "10 min",
+        "entry": "python3 wiper.py <scratch-dir> --destroy-key"
+      },
       "walkthrough": "lab/zer0-day/README.md",
       "detections": [
         "lab/zer0-day/detections/inhibit-system-recovery.yml"
@@ -180,7 +192,13 @@
         }
       ],
       "article": "content/casefiles/femtocell.md",
-      "lab": null,
+      "lab": {
+        "path": "lab/femtocell",
+        "kind": "walkthrough",
+        "difficulty": "advanced",
+        "duration": "40 min",
+        "entry": "grgsm_scanner -b GSM900 (passive receive only)"
+      },
       "walkthrough": "lab/femtocell/README.md",
       "detections": [
         "lab/femtocell/detections/imsi-catcher.yml"

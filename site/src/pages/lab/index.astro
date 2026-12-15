@@ -26,7 +26,7 @@ type LabEntry = {
   summary: string;
   difficulty: string;
   duration: string;
-  kind: "container" | "local" | "walkthrough";
+  kind: "container" | "browser" | "walkthrough";
   compose: boolean;
   casefile: string | null;
   readme: string;
@@ -35,7 +35,13 @@ type LabEntry = {
 const episodes = new Map(data.episodes.map((ep) => [ep.id, ep]));
 
 // Labs with a browser simulator (EN + TR pages under /lab/<id>/ and /tr/lab/<id>/).
-const BROWSER_LABS = new Set(["steel-mountain", "deus-group"]);
+const BROWSER_LABS = new Set([
+  "steel-mountain",
+  "deus-group",
+  "hello-friend",
+  "zer0-day",
+  "femtocell",
+]);
 
 const labs: LabEntry[] = fs.existsSync(LAB_ROOT)
   ? fs
@@ -73,7 +79,7 @@ const labs: LabEntry[] = fs.existsSync(LAB_ROOT)
           summary,
           difficulty: declared || ep?.lab?.difficulty || "self-paced",
           duration: ep?.lab?.duration || "no time limit",
-          kind: compose ? "container" : BROWSER_LABS.has(id) ? "local" : "walkthrough",
+          kind: compose ? "container" : BROWSER_LABS.has(id) ? "browser" : "walkthrough",
           compose,
           casefile: ep ? `/casefiles/${ep.id}` : null,
           readme: `lab/${id}/README.md`,
@@ -100,20 +106,21 @@ const firstContainer = labs.find((l) => l.compose) ?? labs[0];
   <p class="eyebrow">// lab</p>
   <h1>Lab</h1>
   <p class="lead">
-    Isolated scenarios built from the casefiles. Run the Steel Mountain
-    scenario directly in your browser, or boot the container labs with Docker
-    Compose on an internal network with no internet egress.
+    Every casefile now has an in-browser simulator (EN + TR) that needs no
+    install and no Docker: pick a lab below and run the scenario from the show
+    in your browser. Two labs also ship local runners (a Docker container or a
+    Python ledger) with the same checks.
   </p>
 
   <div class="actions">
     <a class="btn primary" href="/lab/steel-mountain/">
-      Steel Mountain — browser lab →
+      Steel Mountain — start here →
     </a>
-    <a class="btn" href="/tr/lab/steel-mountain/">Steel Mountain · TR</a>
-    <a class="btn primary" href="/lab/deus-group/">
-      Deus Group — browser lab →
-    </a>
-    <a class="btn" href="/tr/lab/deus-group/">Deus Group · TR</a>
+    <a class="btn" href="/tr/lab/steel-mountain/">Türkçe</a>
+    <a class="btn" href="/lab/deus-group/">Deus Group</a>
+    <a class="btn" href="/lab/hello-friend/">hello, friend</a>
+    <a class="btn" href="/lab/zer0-day/">5/9 wiper</a>
+    <a class="btn" href="/lab/femtocell/">Femtocell</a>
   </div>
 
   <div class="terminal" aria-label="Lab CLI example">
