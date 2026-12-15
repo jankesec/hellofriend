@@ -104,9 +104,13 @@ const startCommand = (id: string) => `hello lab ${id} --up`;
 
   <div class="actions">
     <a class="btn primary" href="/lab/steel-mountain/">
-      run Steel Mountain in your browser →
+      Steel Mountain — browser lab →
     </a>
-    <a class="btn" href="/tr/lab/steel-mountain/">Türkçe →</a>
+    <a class="btn" href="/tr/lab/steel-mountain/">Steel Mountain · TR</a>
+    <a class="btn primary" href="/lab/deus-group/">
+      Deus Group — browser lab →
+    </a>
+    <a class="btn" href="/tr/lab/deus-group/">Deus Group · TR</a>
   </div>
 
   <div class="terminal" aria-label="Lab CLI example">
@@ -159,8 +163,11 @@ OK  HR[0] = 320 (32.0 C)</span>
               </div>
               <p class="episode-sub">{lab.summary}</p>
               <p class="cmd-line">
-                {lab.id === "steel-mountain" ? (
-                  <span>browser lab → <code>/lab/steel-mountain/</code></span>
+                {lab.id === "steel-mountain" || lab.id === "deus-group" ? (
+                  <span>
+                    browser lab → <code>/lab/{lab.id}/</code> ·{" "}
+                    <code>/tr/lab/{lab.id}/</code>
+                  </span>
                 ) : (
                   <>
                     <span class="dollar">$</span> <code>{startCommand(lab.id)}</code>

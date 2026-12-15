@@ -24,7 +24,7 @@ metadata mirror.
 ## Quick start
 
 ```bash
-# 1) Site (includes the in-browser Steel Mountain lab at /lab/steel-mountain/)
+# 1) Site (in-browser labs: /lab/steel-mountain/ and /lab/deus-group/, Turkish under /tr/lab/)
 cd site
 npm install
 npm run dev        # http://localhost:4321

@@ -1,0 +1,789 @@
+---
+interface Props {
+  lang?: "en" | "tr";
+}
+
+const { lang = "en" } = Astro.props;
+
+const copy = {
+  en: {
+    lead: "Run the 409 Conflict heist right here. Enumerate Cyprus National Bank accounts and phone numbers, forge a transfer, read the owner's 2FA code from the SMS inbox, replay it, lock the owners out, and check the flag. No install, no Python — the bank ledger is simulated in your browser.",
+    bar: "attacker@deus-group · interactive (simulated)",
+    terminalAria: "Deus Group interactive terminal",
+    outAria: "Terminal output",
+    inputAria: "Simulator command",
+    placeholder: 'type "help"',
+    sideAria: "Bank state",
+    cardHead: "Cyprus National Bank",
+    flagLocked: "flag: locked",
+    flagCaptured: "flag: captured",
+    accountsHead: "Deus Group ledger",
+    beneficiaryLabel: "fsociety beneficiary",
+    pendingLabel: "pending 2FA",
+    pendingNone: "none",
+    pendingWaiting: "code waiting in inbox",
+    open: "open",
+    locked: "locked",
+    chainHead: "Attack chain",
+    steps: [
+      ["Enumerate accounts", "enumerate"],
+      ["Forge a transfer", "transfer deus_zhang fsociety_escrow 275000000"],
+      ["Intercept the OTP", "inbox → confirm <code>"],
+      ["Lock the owners out", "lock deus_zhang"],
+      ["Verify the flag", "check"],
+    ],
+    boot1: "Interactive simulator — no Docker required.",
+    boot2: 'Type "help" for commands. Read the 2FA code with inbox, replay it with confirm <code>, then check.',
+    quickLabel: "quick:",
+    btnEnumerate: "enumerate",
+    btnTransfer: "transfer",
+    btnInbox: "inbox",
+    btnLock: "lock",
+    btnSolve: "run reference solution",
+    btnReset: "reset",
+    quickAria: "Quick commands",
+    didHead: "What you just did",
+    casefileLink: "casefile →",
+    cards: [
+      [
+        "01 / account takeover",
+        "Valid accounts (T1078)",
+        "The attacker never breaks a cipher. A captured phone number matched to an account is the handle; the bank authenticates the victim's identity for them.",
+      ],
+      [
+        "02 / 2FA interception",
+        "SMS is only as strong as the channel",
+        "A one-time code delivered by SMS is readable wherever the message lands. Replaying it is CWE-294; the bank never verifies the instruction itself (CWE-345).",
+      ],
+      [
+        "03 / payment fraud",
+        "Three signals stand out",
+        "High value, a new beneficiary, and an off-hours timestamp. The audit log and Sigma rule flag exactly those signals — as the 2016 Bangladesh Bank SWIFT heist showed.",
+      ],
+    ],
+    detailsSummary: "Run the real lab locally (Python)",
+    detailsNote: "The local lab lives in lab/deus-group of the hellofriend repository: a mock bank (bank.py), a ledger, an SMS inbox under sms/, payments.log, and a Sigma wire-fraud rule under detections/.",
+    disclaimer: "This page is an educational simulation. The local lab touches only its own files; accessing a real bank or moving real money without authorization is wire fraud.",
+  },
+  tr: {
+    lead: "409 Conflict soygununu doğrudan burada çalıştır. Cyprus National Bank hesaplarını ve telefon numaralarını numaralandır, bir transfer talimatı oluştur, sahibinin 2FA kodunu SMS inbox'tan oku, tekrar oynat, sahipleri kilitle ve flag'i doğrula. Kurulum yok, Python yok — banka ledger'ı tarayıcında simüle edilir.",
+    bar: "attacker@deus-group · etkileşimli (simülasyon)",
+    terminalAria: "Deus Group etkileşimli terminali",
+    outAria: "Terminal çıktısı",
+    inputAria: "Simülatör komutu",
+    placeholder: '"help" yaz',
+    sideAria: "Banka durumu",
+    cardHead: "Cyprus National Bank",
+    flagLocked: "flag: kilitli",
+    flagCaptured: "flag: alındı",
+    accountsHead: "Deus Group ledger",
+    beneficiaryLabel: "fsociety beneficiary",
+    pendingLabel: "bekleyen 2FA",
+    pendingNone: "yok",
+    pendingWaiting: "kod inbox'ta bekliyor",
+    open: "açık",
+    locked: "kilitli",
+    chainHead: "Saldırı zinciri",
+    steps: [
+      ["Hesapları numaralandır", "enumerate"],
+      ["Transfer talimatı oluştur", "transfer deus_zhang fsociety_escrow 275000000"],
+      ["OTP'yi ele geçir", "inbox → confirm <code>"],
+      ["Sahipleri kilitle", "lock deus_zhang"],
+      ["Flag'i doğrula", "check"],
+    ],
+    boot1: "Etkileşimli simülatör — Docker gerekmez.",
+    boot2: 'Komutlar için "help" yaz. 2FA kodunu inbox ile oku, confirm <code> ile tekrar oynat, sonra check.',
+    quickLabel: "hızlı:",
+    btnEnumerate: "enumerate",
+    btnTransfer: "transfer",
+    btnInbox: "inbox",
+    btnLock: "lock",
+    btnSolve: "referans çözüm",
+    btnReset: "sıfırla",
+    quickAria: "Hızlı komutlar",
+    didHead: "Az önce ne yaptın",
+    casefileLink: "casefile →",
+    cards: [
+      [
+        "01 / account takeover",
+        "Valid accounts (T1078)",
+        "Saldırgan hiçbir şifreyi kırmaz. Hesaba eşleştirilmiş ele geçirilmiş bir telefon numarası tutamaktır; banka kurbanın kimliğini onun yerine doğrular.",
+      ],
+      [
+        "02 / 2FA interception",
+        "SMS, taşıyıcı kanal kadar güçlüdür",
+        "SMS ile gelen tek kullanımlık kod, mesajın düştüğü her yerden okunabilir. Onu tekrar oynatmak CWE-294'tür; banka talimatın kendisini hiç doğrulamaz (CWE-345).",
+      ],
+      [
+        "03 / payment fraud",
+        "Üç sinyal öne çıkar",
+        "Yüksek tutar, yeni beneficiary ve mesai dışı zaman damgası. Audit log ve Sigma kuralı tam bu sinyalleri işaretler — 2016 Bangladesh Bank SWIFT soygununun gösterdiği gibi.",
+      ],
+    ],
+    detailsSummary: "Gerçek lab'ı yerelde çalıştır (Python)",
+    detailsNote: "Yerel lab hellofriend deposunda lab/deus-group altında: sahte bir banka (bank.py), bir ledger, sms/ altında SMS inbox, payments.log ve detections/ altında Sigma wire-fraud kuralı.",
+    disclaimer: "Bu sayfa eğitim amaçlı bir simülasyondur. Yerel lab yalnızca kendi dosyalarına dokunur; yetkisiz olarak gerçek bir bankaya erişmek veya gerçek para taşımak wire fraud'dur.",
+  },
+};
+
+const t = copy[lang];
+const scriptStrings = {
+  boot1: t.boot1,
+  boot2: t.boot2,
+  open: t.open,
+  locked: t.locked,
+  pendingNone: t.pendingNone,
+  pendingWaiting: t.pendingWaiting,
+  flagLocked: t.flagLocked,
+  flagCaptured: t.flagCaptured,
+  beneficiaryLabel: t.beneficiaryLabel,
+};
+---
+
+<div class="sim-lang" aria-label="Language">
+  <a href="/lab/deus-group/" aria-current={lang === "en" ? "true" : undefined}>EN</a>
+  <span>·</span>
+  <a href="/tr/lab/deus-group/" aria-current={lang === "tr" ? "true" : undefined}>TR</a>
+</div>
+
+<a href="/lab/" class="eyebrow">← lab</a>
+<h1>Deus Group <span class="sim-h1-muted">{lang === "tr" ? "· tarayıcı lab'ı" : "· browser lab"}</span></h1>
+<p class="lead">{t.lead}</p>
+
+<div class="sim-grid">
+  <section class="terminal sim-terminal" id="deus-terminal" aria-label={t.terminalAria}>
+    <div class="terminal-bar">{t.bar}</div>
+    <div class="sim-out" id="deus-out" role="log" aria-live="polite" aria-label={t.outAria}></div>
+    <form class="sim-form" id="deus-form" autocomplete="off">
+      <label class="sim-prompt" for="deus-input">attacker@deus-group:~$</label>
+      <input
+        class="sim-input"
+        id="deus-input"
+        name="cmd"
+        type="text"
+        inputmode="text"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        aria-label={t.inputAria}
+        placeholder={t.placeholder}
+      />
+    </form>
+  </section>
+
+  <aside class="sim-side" aria-label={t.sideAria}>
+    <div class="sim-card" id="deus-card">
+      <div class="sim-card-head">
+        <span>{t.cardHead}</span>
+        <span class="sim-chip" id="d-flag">{t.flagLocked}</span>
+      </div>
+      <div class="sim-subhead">{t.accountsHead}</div>
+      <div class="deus-accts" id="d-accts"></div>
+      <div class="deus-ben">
+        <span>{t.beneficiaryLabel}</span>
+        <span class="deus-ben-bal" id="d-ben-bal">$0</span>
+      </div>
+      <div class="sim-foot deus-pending">
+        <span>{t.pendingLabel}</span>
+        <span id="d-pending">{t.pendingNone}</span>
+      </div>
+    </div>
+
+    <div class="sim-card">
+      <div class="sim-card-head"><span>{t.chainHead}</span></div>
+      <ol class="sim-steps" id="deus-steps">
+        <li data-step="enumerate"><span>01</span><div>{t.steps[0][0]} <code>{t.steps[0][1]}</code></div></li>
+        <li data-step="transfer"><span>02</span><div>{t.steps[1][0]} <code>{t.steps[1][1]}</code></div></li>
+        <li data-step="otp"><span>03</span><div>{t.steps[2][0]} <code>{t.steps[2][1]}</code></div></li>
+        <li data-step="lock"><span>04</span><div>{t.steps[3][0]} <code>{t.steps[3][1]}</code></div></li>
+        <li data-step="flag"><span>05</span><div>{t.steps[4][0]} <code>{t.steps[4][1]}</code></div></li>
+      </ol>
+    </div>
+  </aside>
+</div>
+
+<div class="sim-actions" aria-label={t.quickAria}>
+  <span class="sim-actions-label">{t.quickLabel}</span>
+  <button type="button" class="sim-btn" data-cmd="enumerate">{t.btnEnumerate}</button>
+  <button type="button" class="sim-btn" data-cmd="transfer deus_zhang fsociety_escrow 275000000">{t.btnTransfer}</button>
+  <button type="button" class="sim-btn" data-cmd="inbox">{t.btnInbox}</button>
+  <button type="button" class="sim-btn" data-cmd="lock deus_zhang">{t.btnLock}</button>
+  <button type="button" class="sim-btn" data-cmd="help">help</button>
+  <button type="button" class="sim-btn" data-cmd="check">check</button>
+  <button type="button" class="sim-btn sim-btn-ghost" data-cmd="solve">{t.btnSolve}</button>
+  <button type="button" class="sim-btn sim-btn-ghost" data-cmd="reset">{t.btnReset}</button>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2>{t.didHead}</h2>
+    <a href="/casefiles/deus-group">{t.casefileLink}</a>
+  </div>
+  <div class="grid three">
+    {t.cards.map(([kicker, title, body]) => (
+      <div class="card">
+        <span class="kicker">{kicker}</span>
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </div>
+    ))}
+  </div>
+
+  <details class="sim-details">
+    <summary>{t.detailsSummary}</summary>
+    <div class="terminal sim-local-terminal">
+      <div class="terminal-bar">deus-group / python3</div>
+      <pre><span class="cmd">$</span> cd lab/deus-group
+<span class="cmd">$</span> python3 attacker.py
+<span class="out">[*] enumerating Cyprus National Bank accounts and phone numbers
+[*] initiating transfers at 2026-12-25T03:14:00Z (off-hours) ...
+[*] removing access for the Deus Group owners
+[+] diverted $795,000,000 to fsociety_escrow</span>
+
+<span class="cmd">$</span> python3 check.py
+<span class="out">[+] FSOCIETY&#123;deus_funds_diverted&#125;</span>
+
+<span class="cmd">$</span> python3 reset.py
+<span class="out">[+] ledger, sms/ and payments.log reset to pristine state</span></pre>
+    </div>
+    <p class="note">{t.detailsNote}</p>
+  </details>
+
+  <p class="note sim-disclaimer">{t.disclaimer}</p>
+</section>
+
+<script type="application/json" id="deus-i18n" set:html={JSON.stringify(scriptStrings)} />
+
+<script>
+  import {
+    beneficiary,
+    createInitialState,
+    deusAccounts,
+    money,
+    runCommand,
+    type DeusState,
+  } from "../lib/deus-sim";
+
+  const i18nEl = document.getElementById("deus-i18n");
+  const t = (
+    i18nEl?.textContent
+      ? JSON.parse(i18nEl.textContent)
+      : {
+          boot1: "Interactive simulator — no Docker required.",
+          boot2: 'Type "help" for commands. Read the 2FA code with inbox, replay it with confirm <code>, then check.',
+          open: "open",
+          locked: "locked",
+          pendingNone: "none",
+          pendingWaiting: "code waiting in inbox",
+          flagLocked: "flag: locked",
+          flagCaptured: "flag: captured",
+          beneficiaryLabel: "fsociety beneficiary",
+        }
+  ) as {
+    boot1: string;
+    boot2: string;
+    open: string;
+    locked: string;
+    pendingNone: string;
+    pendingWaiting: string;
+    flagLocked: string;
+    flagCaptured: string;
+    beneficiaryLabel: string;
+  };
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const out = $<HTMLDivElement>("deus-out");
+  const form = $<HTMLFormElement>("deus-form");
+  const input = $<HTMLInputElement>("deus-input");
+  const terminal = $<HTMLElement>("deus-terminal");
+  const card = $<HTMLDivElement>("deus-card");
+  const acctsEl = $<HTMLDivElement>("d-accts");
+
+  let state: DeusState = createInitialState();
+  const history: string[] = [];
+  let historyIndex = 0;
+
+  function appendLine(text: string, kind: "out" | "cmd" | "ok" | "err" | "dim" = "out") {
+    const line = document.createElement("div");
+    line.className = `sim-line sim-${kind}`;
+    line.textContent = text;
+    out.appendChild(line);
+  }
+
+  function scrollOut() {
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function classify(line: string): "out" | "ok" | "err" | "dim" {
+    if (line.startsWith("[+]") || line.startsWith("[bank] code accepted") || line.includes("FSOCIETY{")) return "ok";
+    if (line.startsWith("[-]") || line.startsWith("[bank] invalid") || line.startsWith("[bank] rejected") || line.startsWith("usage:") || line.startsWith("command not found") || line.startsWith("no transfer") || line.startsWith("a transfer") || line.startsWith("(SMS inbox is empty")) return "err";
+    if (line.startsWith("[*]") || line.startsWith("audit:") || line.startsWith("detector:")) return "dim";
+    return "out";
+  }
+
+  function updateStatus() {
+    acctsEl.replaceChildren();
+    for (const a of deusAccounts(state)) {
+      const row = document.createElement("div");
+      row.className = "deus-acct";
+      if (!a.accessEnabled) row.classList.add("is-locked");
+
+      const id = document.createElement("span");
+      id.className = "deus-id";
+      id.textContent = a.id;
+
+      const bal = document.createElement("span");
+      bal.className = "deus-bal";
+      bal.textContent = money(a.balance);
+
+      const st = document.createElement("span");
+      st.className = "deus-state";
+      st.textContent = a.accessEnabled ? t.open : t.locked;
+
+      row.append(id, bal, st);
+      acctsEl.appendChild(row);
+    }
+
+    $("d-ben-bal").textContent = money(beneficiary(state)?.balance ?? 0);
+    $("d-pending").textContent = state.pending ? t.pendingWaiting : t.pendingNone;
+
+    const flagEl = $("d-flag");
+    flagEl.textContent = state.flag ? t.flagCaptured : t.flagLocked;
+    flagEl.classList.toggle("is-on", state.flag);
+    card.classList.toggle("is-captured", state.flag);
+
+    for (const li of document.querySelectorAll<HTMLLIElement>("#deus-steps li")) {
+      const step = li.dataset.step ?? "";
+      li.classList.toggle("is-done", Boolean((state.steps as Record<string, boolean>)[step]));
+    }
+  }
+
+  function execute(raw: string) {
+    const text = raw.trim();
+    if (!text) return;
+    appendLine(`attacker@deus-group:~$ ${text}`, "cmd");
+    const result = runCommand(text, state);
+    state = result.state;
+    if (result.clear) {
+      out.replaceChildren();
+    } else {
+      for (const line of result.lines) appendLine(line, classify(line));
+    }
+    updateStatus();
+    scrollOut();
+  }
+
+  function runFromInput(value: string) {
+    if (value.trim()) {
+      history.push(value.trim());
+      historyIndex = history.length;
+    }
+    execute(value);
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = input.value;
+    input.value = "";
+    runFromInput(value);
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") {
+      if (history.length === 0) return;
+      event.preventDefault();
+      historyIndex = Math.max(0, historyIndex - 1);
+      input.value = history[historyIndex] ?? "";
+    } else if (event.key === "ArrowDown") {
+      if (history.length === 0) return;
+      event.preventDefault();
+      historyIndex = Math.min(history.length, historyIndex + 1);
+      input.value = history[historyIndex] ?? "";
+    }
+  });
+
+  terminal.addEventListener("click", () => input.focus());
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-cmd]")) {
+    btn.addEventListener("click", () => {
+      const cmd = btn.dataset.cmd ?? "";
+      input.value = "";
+      if (cmd !== "help" && cmd !== "clear") {
+        // Quick actions run immediately.
+        runFromInput(cmd);
+        return;
+      }
+      input.value = cmd;
+      input.focus();
+      runFromInput(cmd);
+    });
+  }
+
+  // Boot banner.
+  appendLine("[bank] Cyprus National Bank ledger loaded", "out");
+  appendLine("[bank] 5 Deus Group accounts · $795,000,000 total", "out");
+  appendLine(t.boot1, "dim");
+  appendLine(t.boot2, "dim");
+  updateStatus();
+  scrollOut();
+  input.focus();
+</script>
+
+<style>
+  .sim-h1-muted {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .sim-lang {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .sim-lang a {
+    color: var(--muted);
+    border-bottom: 1px solid transparent;
+  }
+
+  .sim-lang a[aria-current="true"] {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.95fr);
+    gap: 1rem;
+    margin-top: 1.8rem;
+    align-items: stretch;
+  }
+
+  .sim-terminal {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 440px;
+    cursor: text;
+  }
+
+  .sim-out {
+    flex: 1;
+    height: 400px;
+    overflow-y: auto;
+    padding: 1rem 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+
+  :global(.sim-line) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.sim-cmd) {
+    color: var(--text);
+    margin-top: 0.55rem;
+  }
+
+  :global(.sim-out .sim-cmd:first-child) {
+    margin-top: 0;
+  }
+
+  :global(.sim-ok) {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  :global(.sim-err) {
+    color: var(--text-2);
+  }
+
+  :global(.sim-dim) {
+    color: var(--muted);
+  }
+
+  .sim-form {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1.15rem;
+    border-top: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .sim-prompt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .sim-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    caret-color: var(--text);
+  }
+
+  .sim-input::placeholder {
+    color: var(--muted);
+  }
+
+  .sim-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sim-card {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.05rem;
+    transition: border-color 0.25s ease;
+  }
+
+  .sim-card.is-captured {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .sim-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    margin-bottom: 0.8rem;
+  }
+
+  .sim-chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem;
+    font-size: 0.64rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .sim-chip.is-on {
+    color: var(--bg);
+    background: var(--text);
+    border-color: var(--text);
+  }
+
+  .sim-subhead {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .deus-accts {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  :global(.deus-acct) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+    row-gap: 0.05rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  :global(.deus-acct .deus-id) {
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.deus-acct .deus-bal) {
+    color: var(--text);
+    text-align: right;
+  }
+
+  :global(.deus-acct .deus-state) {
+    grid-column: 1 / -1;
+    font-size: 0.64rem;
+    color: var(--muted);
+  }
+
+  :global(.deus-acct.is-locked .deus-id),
+  :global(.deus-acct.is-locked .deus-bal) {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .deus-ben {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--line-2);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-2);
+  }
+
+  .deus-ben-bal {
+    color: var(--text);
+  }
+
+  .sim-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .sim-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .sim-steps li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    column-gap: 0.35rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .sim-steps li div {
+    min-width: 0;
+  }
+
+  .sim-steps li span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .sim-steps li code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .sim-steps li.is-done {
+    color: var(--text);
+  }
+
+  .sim-steps li.is-done span {
+    color: var(--text);
+  }
+
+  .sim-steps li.is-done code {
+    color: var(--text-2);
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .sim-actions-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sim-btn {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 0.34rem 0.62rem;
+    cursor: pointer;
+  }
+
+  .sim-btn:hover,
+  .sim-btn:focus-visible {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .sim-btn-ghost {
+    color: var(--muted);
+  }
+
+  .sim-details {
+    margin-top: 1.8rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .sim-details summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-2);
+  }
+
+  .sim-local-terminal {
+    margin-top: 0.9rem;
+  }
+
+  .sim-disclaimer {
+    margin-top: 1.2rem;
+  }
+
+  @media (max-width: 860px) {
+    .sim-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sim-terminal {
+      min-height: 380px;
+    }
+
+    .sim-out {
+      height: 340px;
+    }
+  }
+</style>
