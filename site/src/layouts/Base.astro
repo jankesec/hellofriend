@@ -13,12 +13,14 @@ interface Props {
   title: string;
   description?: string;
   active?: string;
+  lang?: "en" | "tr";
 }
 
 const {
   title,
   description = "Sourced security casefiles that turn the attacks in Mr. Robot into real techniques.",
   active,
+  lang = "en",
 } = Astro.props;
 
 const fullTitle = title === "hellofriend" ? title : `${title} · hellofriend`;
@@ -26,7 +28,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

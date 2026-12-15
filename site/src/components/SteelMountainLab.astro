@@ -1,0 +1,811 @@
+---
+interface Props {
+  lang?: "en" | "tr";
+}
+
+const { lang = "en" } = Astro.props;
+
+const copy = {
+  en: {
+    back: "← lab",
+    h1Main: "Steel Mountain",
+    h1Muted: "· browser lab",
+    otherLangLabel: "Türkçe",
+    otherLangHref: "/tr/lab/steel-mountain/",
+    lead: "Run the scenario right here. Discover Modbus on 502/tcp, read the HVAC controller's registers, raise the setpoint to 32.0 °C, cut the fan, and check the flag. No install, no Docker — the controller is simulated in your browser.",
+    bar: "attacker@steel-mountain · interactive (simulated)",
+    terminalAria: "Steel Mountain interactive terminal",
+    outAria: "Terminal output",
+    inputAria: "Simulator command",
+    placeholder: 'type "help"',
+    sideAria: "Controller state",
+    cardHead: "HVAC controller",
+    flagLocked: "flag: locked",
+    flagCaptured: "flag: captured",
+    setpoint: "Setpoint",
+    fanMode: "Fan mode",
+    fanRelay: "Fan relay",
+    roomTemp: "Room temp",
+    gaugeAria: "Room temperature gauge",
+    tapes: "tape backups",
+    tapeLabels: { intact: "intact", "at risk": "at risk", destroyed: "destroyed" },
+    chainHead: "Attack chain",
+    steps: [
+      ["Discover 502/tcp", "nmap plc"],
+      ["Read the registers", "modbus read hr 0 2"],
+      ["Setpoint → 320", "modbus write hr 0 320"],
+      ["Fan relay off", "modbus write coil 0 0"],
+      ["Verify the flag", "check"],
+    ],
+    auto: "auto",
+    mode: "mode",
+    on: "on",
+    off: "off",
+    boot1: "Interactive simulator — no Docker required.",
+    boot2: 'Type "help" for commands. Goal: setpoint 32.0 C, fan off, then "check".',
+    quickLabel: "quick:",
+    btnSolve: "run reference solution",
+    btnReset: "reset",
+    quickAria: "Quick commands",
+    didHead: "What you just did",
+    casefileLink: "casefile →",
+    cards: [
+      [
+        "01 / protocol",
+        "Modbus/TCP, port 502",
+        "A 7-byte MBAP header plus a PDU. Function 0x03 reads holding registers, 0x06 writes one, 0x05 toggles a coil — with no authentication.",
+      ],
+      [
+        "02 / registers",
+        "The room is two numbers",
+        "Holding register 0 is the setpoint ×10 (220 = 22.0 °C). Coil 0 is the fan relay. Writing 320 and 0 is the whole attack.",
+      ],
+      [
+        "03 / detection",
+        "Writes stand out",
+        "BMS traffic is mostly reads. Alert on writes from unexpected hosts, on setpoints outside 18–26 °C, and on the fan relay dropping to zero.",
+      ],
+    ],
+    detailsSummary: "Run the real lab locally (Docker)",
+    detailsNote: "The container lab lives in lab/steel-mountain of the hellofriend repository: a pymodbus PLC plus an attacker container on an internal-only Docker network. Detection rules are under lab/steel-mountain/detections/.",
+    disclaimer: "This page is an educational simulation. The real lab is isolated in Docker; never touch a building controller you do not own or administer.",
+  },
+  tr: {
+    back: "← lab",
+    h1Main: "Steel Mountain",
+    h1Muted: "· tarayıcı lab'ı",
+    otherLangLabel: "English",
+    otherLangHref: "/lab/steel-mountain/",
+    lead: "Senaryoyu doğrudan burada çalıştır. 502/tcp üzerinde Modbus'ı keşfet, HVAC denetleyicisinin register'larını oku, setpoint'i 32.0 °C'ye çıkar, fanı kapat ve flag'i doğrula. Kurulum yok, Docker yok — denetleyici tarayıcında simüle edilir.",
+    bar: "attacker@steel-mountain · etkileşimli (simülasyon)",
+    terminalAria: "Steel Mountain etkileşimli terminal",
+    outAria: "Terminal çıktısı",
+    inputAria: "Simülatör komutu",
+    placeholder: '"help" yaz',
+    sideAria: "Denetleyici durumu",
+    cardHead: "HVAC denetleyicisi",
+    flagLocked: "flag: kilitli",
+    flagCaptured: "flag: alındı",
+    setpoint: "Setpoint",
+    fanMode: "Fan modu",
+    fanRelay: "Fan rölesi",
+    roomTemp: "Oda sıcaklığı",
+    gaugeAria: "Oda sıcaklığı göstergesi",
+    tapes: "teyp yedekleri",
+    tapeLabels: { intact: "sağlam", "at risk": "riskli", destroyed: "bozuldu" },
+    chainHead: "Saldırı zinciri",
+    steps: [
+      ["502/tcp keşfi", "nmap plc"],
+      ["Register'ları oku", "modbus read hr 0 2"],
+      ["Setpoint → 320", "modbus write hr 0 320"],
+      ["Fan rölesini kapat", "modbus write coil 0 0"],
+      ["Flag'i doğrula", "check"],
+    ],
+    auto: "otomatik",
+    mode: "mod",
+    on: "açık",
+    off: "kapalı",
+    boot1: "Etkileşimli simülatör — Docker gerekmez.",
+    boot2: 'Komutlar için "help" yaz. Hedef: setpoint 32.0 C, fan kapalı, sonra "check".',
+    quickLabel: "hızlı:",
+    btnSolve: "referans çözüm",
+    btnReset: "sıfırla",
+    quickAria: "Hızlı komutlar",
+    didHead: "Az önce ne yaptın",
+    casefileLink: "casefile →",
+    cards: [
+      [
+        "01 / protokol",
+        "Modbus/TCP, port 502",
+        "7 baytlık MBAP header ve bir PDU. Function 0x03 holding register okur, 0x06 bir register yazar, 0x05 bir coil'i değiştirir — kimlik doğrulaması olmadan.",
+      ],
+      [
+        "02 / register'lar",
+        "Oda iki sayıdan ibaret",
+        "Holding register 0 setpoint ×10'dur (220 = 22.0 °C). Coil 0 fan rölesidir. 320 ve 0 yazmak saldırının tamamıdır.",
+      ],
+      [
+        "03 / tespit",
+        "Yazmalar göze batar",
+        "BMS trafiği çoğunlukla okumadır. Beklenmeyen host'lardan gelen yazmalara, 18–26 °C dışındaki setpoint'lere ve fan rölesinin sıfıra düşmesine alarm ver.",
+      ],
+    ],
+    detailsSummary: "Gerçek lab'ı yerelde çalıştır (Docker)",
+    detailsNote: "Konteyner lab'ı hellofriend deposunda lab/steel-mountain altında: pymodbus tabanlı bir PLC ve yalnızca iç ağda çalışan bir Docker ağında saldırgan konteyneri. Tespit kuralları lab/steel-mountain/detections/ altındadır.",
+    disclaimer: "Bu sayfa eğitim amaçlı bir simülasyondur. Gerçek lab Docker içinde izole çalışır; sahibi olmadığın veya yönetmediğin bir bina denetleyicisine asla dokunma.",
+  },
+};
+
+const t = copy[lang];
+const scriptStrings = {
+  boot1: t.boot1,
+  boot2: t.boot2,
+  auto: t.auto,
+  mode: t.mode,
+  on: t.on,
+  off: t.off,
+  tapeLabels: t.tapeLabels,
+  flagLocked: t.flagLocked,
+  flagCaptured: t.flagCaptured,
+};
+---
+
+<div class="sim-lang" aria-label="Language">
+  <a href="/lab/steel-mountain/" aria-current={lang === "en" ? "true" : undefined}>EN</a>
+  <span>·</span>
+  <a href="/tr/lab/steel-mountain/" aria-current={lang === "tr" ? "true" : undefined}>TR</a>
+</div>
+
+<a href="/lab/" class="eyebrow">{t.back}</a>
+<h1>{t.h1Main} <span class="sim-h1-muted">{t.h1Muted}</span></h1>
+<p class="lead">{t.lead}</p>
+
+<div class="sim-grid">
+  <section class="terminal sim-terminal" id="sim-terminal" aria-label={t.terminalAria}>
+    <div class="terminal-bar">{t.bar}</div>
+    <div class="sim-out" id="sim-out" role="log" aria-live="polite" aria-label={t.outAria}></div>
+    <form class="sim-form" id="sim-form" autocomplete="off">
+      <label class="sim-prompt" for="sim-input">attacker@steel-mountain:~$</label>
+      <input
+        class="sim-input"
+        id="sim-input"
+        name="cmd"
+        type="text"
+        inputmode="text"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        aria-label={t.inputAria}
+        placeholder={t.placeholder}
+      />
+    </form>
+  </section>
+
+  <aside class="sim-side" aria-label={t.sideAria}>
+    <div class="sim-card" id="sim-card">
+      <div class="sim-card-head">
+        <span>{t.cardHead}</span>
+        <span class="sim-chip" id="s-flag">{t.flagLocked}</span>
+      </div>
+      <dl class="sim-rows">
+        <div class="sim-row">
+          <dt>{t.setpoint}</dt>
+          <dd><span id="s-setpoint">22.0 °C</span> <span class="sim-path" id="s-hr0">HR[0] = 220</span></dd>
+        </div>
+        <div class="sim-row">
+          <dt>{t.fanMode}</dt>
+          <dd><span id="s-fanmode">{t.auto}</span> <span class="sim-path" id="s-hr1">HR[1] = 1</span></dd>
+        </div>
+        <div class="sim-row">
+          <dt>{t.fanRelay}</dt>
+          <dd><span id="s-coil">{t.on}</span> <span class="sim-path" id="s-coil0">COIL[0] = 1</span></dd>
+        </div>
+        <div class="sim-row">
+          <dt>{t.roomTemp}</dt>
+          <dd><span id="s-temp">22.0 °C</span></dd>
+        </div>
+      </dl>
+      <div class="sim-gauge" role="img" aria-label={t.gaugeAria}>
+        <div class="sim-gauge-fill" id="s-gauge"></div>
+      </div>
+      <div class="sim-foot">
+        <span>{t.tapes}</span>
+        <span class="sim-tape" id="s-tape">{t.tapeLabels.intact}</span>
+      </div>
+    </div>
+
+    <div class="sim-card">
+      <div class="sim-card-head"><span>{t.chainHead}</span></div>
+      <ol class="sim-steps" id="sim-steps">
+        <li data-step="recon"><span>01</span><div>{t.steps[0][0]} <code>{t.steps[0][1]}</code></div></li>
+        <li data-step="read"><span>02</span><div>{t.steps[1][0]} <code>{t.steps[1][1]}</code></div></li>
+        <li data-step="setpoint"><span>03</span><div>{t.steps[2][0]} <code>{t.steps[2][1]}</code></div></li>
+        <li data-step="fanOff"><span>04</span><div>{t.steps[3][0]} <code>{t.steps[3][1]}</code></div></li>
+        <li data-step="flag"><span>05</span><div>{t.steps[4][0]} <code>{t.steps[4][1]}</code></div></li>
+      </ol>
+    </div>
+  </aside>
+</div>
+
+<div class="sim-actions" aria-label={t.quickAria}>
+  <span class="sim-actions-label">{t.quickLabel}</span>
+  <button type="button" class="sim-btn" data-cmd="help">help</button>
+  <button type="button" class="sim-btn" data-cmd="nmap plc">nmap plc</button>
+  <button type="button" class="sim-btn" data-cmd="modbus read hr 0 2">read hr 0 2</button>
+  <button type="button" class="sim-btn" data-cmd="modbus write hr 0 320">write hr 0 320</button>
+  <button type="button" class="sim-btn" data-cmd="modbus write coil 0 0">write coil 0 0</button>
+  <button type="button" class="sim-btn" data-cmd="check">check</button>
+  <button type="button" class="sim-btn sim-btn-ghost" data-cmd="solve">{t.btnSolve}</button>
+  <button type="button" class="sim-btn sim-btn-ghost" data-cmd="reset">{t.btnReset}</button>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2>{t.didHead}</h2>
+    <a href="/casefiles/steel-mountain">{t.casefileLink}</a>
+  </div>
+  <div class="grid three">
+    {t.cards.map(([kicker, title, body]) => (
+      <div class="card">
+        <span class="kicker">{kicker}</span>
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </div>
+    ))}
+  </div>
+
+  <details class="sim-details">
+    <summary>{t.detailsSummary}</summary>
+    <div class="terminal sim-local-terminal">
+      <div class="terminal-bar">steel-mountain / docker compose</div>
+      <pre><span class="cmd">$</span> cd lab/steel-mountain
+<span class="cmd">$</span> docker compose up -d --build
+<span class="out">Container steel-mountain-plc-1       Healthy
+Container steel-mountain-attacker-1  Started</span>
+
+<span class="cmd">$</span> docker compose exec attacker python /app/attacker/solve.py
+<span class="out">[*] before: setpoint=22.0C fan_mode=1
+[*] after:  setpoint=32.0C fan=off
+[+] write complete</span>
+
+<span class="cmd">$</span> docker compose exec attacker python /app/attacker/check.py
+<span class="out">[*] setpoint=32.0C fan=off
+[+] FSOCIETY&#123;setpoint_32_fan_off&#125;</span></pre>
+    </div>
+    <p class="note">{t.detailsNote}</p>
+  </details>
+
+  <p class="note sim-disclaimer">{t.disclaimer}</p>
+</section>
+
+<script type="application/json" id="sim-i18n" set:html={JSON.stringify(scriptStrings)} />
+
+<script>
+  import {
+    createInitialState,
+    formatTemp,
+    runCommand,
+    tapeStatus,
+    tick,
+    type LabState,
+  } from "../lib/lab-sim";
+
+  const i18nEl = document.getElementById("sim-i18n");
+  const t = (
+    i18nEl?.textContent
+      ? JSON.parse(i18nEl.textContent)
+      : {
+          boot1: "Interactive simulator — no Docker required.",
+          boot2: 'Type "help" for commands. Goal: setpoint 32.0 C, fan off, then "check".',
+          auto: "auto",
+          mode: "mode",
+          on: "on",
+          off: "off",
+          tapeLabels: { intact: "intact", "at risk": "at risk", destroyed: "destroyed" },
+          flagLocked: "flag: locked",
+          flagCaptured: "flag: captured",
+        }
+  ) as {
+    boot1: string;
+    boot2: string;
+    auto: string;
+    mode: string;
+    on: string;
+    off: string;
+    tapeLabels: Record<string, string>;
+    flagLocked: string;
+    flagCaptured: string;
+  };
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const out = $<HTMLDivElement>("sim-out");
+  const form = $<HTMLFormElement>("sim-form");
+  const input = $<HTMLInputElement>("sim-input");
+  const terminal = $<HTMLElement>("sim-terminal");
+  const card = $<HTMLDivElement>("sim-card");
+
+  let state: LabState = createInitialState();
+  const history: string[] = [];
+  let historyIndex = 0;
+
+  function appendLine(text: string, kind: "out" | "cmd" | "ok" | "err" | "dim" = "out") {
+    const line = document.createElement("div");
+    line.className = `sim-line sim-${kind}`;
+    line.textContent = text;
+    out.appendChild(line);
+  }
+
+  function scrollOut() {
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function classify(line: string): "out" | "ok" | "err" | "dim" {
+    if (line.startsWith("[+]") || line.startsWith("OK ") || line === "FSOCIETY{setpoint_32_fan_off}") return "ok";
+    if (line.startsWith("[-]") || line.startsWith("EXCEPTION") || line.startsWith("command not found")) return "err";
+    if (line.startsWith("TX  ") || line.startsWith("RX  ")) return "dim";
+    return "out";
+  }
+
+  function stepDone(step: string): boolean {
+    return Boolean((state.steps as Record<string, boolean>)[step]);
+  }
+
+  function updateStatus() {
+    const setpoint = state.hr[0];
+    const fanOn = state.coil[0] === 1;
+    $("s-setpoint").textContent = `${formatTemp(setpoint)} °C`;
+    $("s-hr0").textContent = `HR[0] = ${setpoint}`;
+    $("s-fanmode").textContent = state.hr[1] === 1 ? t.auto : `${t.mode} ${state.hr[1]}`;
+    $("s-hr1").textContent = `HR[1] = ${state.hr[1]}`;
+    $("s-coil").textContent = fanOn ? t.on : t.off;
+    $("s-coil0").textContent = `COIL[0] = ${state.coil[0]}`;
+    $("s-temp").textContent = `${formatTemp(state.tempTenths)} °C`;
+
+    const pct = Math.max(0, Math.min(100, ((state.tempTenths - 180) / 160) * 100));
+    $("s-gauge").style.width = `${pct}%`;
+
+    const tape = tapeStatus(state.tempTenths);
+    const tapeEl = $("s-tape");
+    tapeEl.textContent = t.tapeLabels[tape] ?? tape;
+    tapeEl.dataset.state = tape;
+
+    const flagEl = $("s-flag");
+    flagEl.textContent = state.flag ? t.flagCaptured : t.flagLocked;
+    flagEl.classList.toggle("is-on", state.flag);
+    card.classList.toggle("is-captured", state.flag);
+
+    for (const li of document.querySelectorAll<HTMLLIElement>("#sim-steps li")) {
+      const step = li.dataset.step ?? "";
+      li.classList.toggle("is-done", stepDone(step));
+    }
+  }
+
+  function execute(raw: string) {
+    const text = raw.trim();
+    if (!text) return;
+    appendLine(`attacker@steel-mountain:~$ ${text}`, "cmd");
+    const result = runCommand(text, state);
+    state = result.state;
+    if (result.clear) {
+      out.replaceChildren();
+    } else {
+      for (const line of result.lines) appendLine(line, classify(line));
+    }
+    updateStatus();
+    scrollOut();
+  }
+
+  function runFromInput(value: string) {
+    if (value.trim()) {
+      history.push(value.trim());
+      historyIndex = history.length;
+    }
+    execute(value);
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = input.value;
+    input.value = "";
+    runFromInput(value);
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") {
+      if (history.length === 0) return;
+      event.preventDefault();
+      historyIndex = Math.max(0, historyIndex - 1);
+      input.value = history[historyIndex] ?? "";
+    } else if (event.key === "ArrowDown") {
+      if (history.length === 0) return;
+      event.preventDefault();
+      historyIndex = Math.min(history.length, historyIndex + 1);
+      input.value = history[historyIndex] ?? "";
+    }
+  });
+
+  terminal.addEventListener("click", () => input.focus());
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-cmd]")) {
+    btn.addEventListener("click", () => {
+      const cmd = btn.dataset.cmd ?? "";
+      input.value = "";
+      if (cmd === "reset" || cmd === "solve") {
+        execute(cmd);
+        return;
+      }
+      input.value = cmd;
+      input.focus();
+      runFromInput(cmd);
+    });
+  }
+
+  // Boot banner.
+  appendLine("[plc] listening on Modbus TCP 0.0.0.0:502 (unit 1)", "out");
+  appendLine("[plc] setpoint=22.0C fan=on", "out");
+  appendLine(t.boot1, "dim");
+  appendLine(t.boot2, "dim");
+  updateStatus();
+  scrollOut();
+
+  // Room temperature simulation (tenths of a degree per tick).
+  window.setInterval(() => {
+    const next = tick(state);
+    if (next.tempTenths !== state.tempTenths) {
+      state = next;
+      updateStatus();
+    }
+  }, 400);
+
+  input.focus();
+</script>
+
+<style>
+  .sim-h1-muted {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .sim-lang {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .sim-lang a {
+    color: var(--muted);
+    border-bottom: 1px solid transparent;
+  }
+
+  .sim-lang a[aria-current="true"] {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.85fr);
+    gap: 1rem;
+    margin-top: 1.8rem;
+    align-items: stretch;
+  }
+
+  .sim-terminal {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 440px;
+    cursor: text;
+  }
+
+  .sim-out {
+    flex: 1;
+    height: 400px;
+    overflow-y: auto;
+    padding: 1rem 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+
+  :global(.sim-line) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.sim-cmd) {
+    color: var(--text);
+    margin-top: 0.55rem;
+  }
+
+  :global(.sim-out .sim-cmd:first-child) {
+    margin-top: 0;
+  }
+
+  :global(.sim-ok) {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  :global(.sim-err) {
+    color: var(--text-2);
+  }
+
+  :global(.sim-dim) {
+    color: var(--muted);
+  }
+
+  .sim-form {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1.15rem;
+    border-top: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .sim-prompt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .sim-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    caret-color: var(--text);
+  }
+
+  .sim-input::placeholder {
+    color: var(--muted);
+  }
+
+  .sim-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sim-card {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.05rem;
+    transition: border-color 0.25s ease;
+  }
+
+  .sim-card.is-captured {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .sim-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    margin-bottom: 0.8rem;
+  }
+
+  .sim-chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem;
+    font-size: 0.64rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .sim-chip.is-on {
+    color: var(--bg);
+    background: var(--text);
+    border-color: var(--text);
+  }
+
+  .sim-rows {
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .sim-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sim-row dt {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .sim-row dd {
+    margin: 0;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+
+  .sim-path {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .sim-gauge {
+    height: 6px;
+    margin-top: 0.95rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+
+  .sim-gauge-fill {
+    height: 100%;
+    width: 25%;
+    border-radius: inherit;
+    background: var(--text);
+    transition: width 0.35s linear;
+  }
+
+  .sim-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .sim-tape[data-state="at risk"] {
+    color: var(--text-2);
+  }
+
+  .sim-tape[data-state="destroyed"] {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .sim-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .sim-steps li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    column-gap: 0.35rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .sim-steps li div {
+    min-width: 0;
+  }
+
+  .sim-steps li span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .sim-steps li code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .sim-steps li.is-done {
+    color: var(--text);
+  }
+
+  .sim-steps li.is-done span {
+    color: var(--text);
+  }
+
+  .sim-steps li.is-done code {
+    color: var(--text-2);
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .sim-actions-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sim-btn {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 0.34rem 0.62rem;
+    cursor: pointer;
+  }
+
+  .sim-btn:hover,
+  .sim-btn:focus-visible {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .sim-btn-ghost {
+    color: var(--muted);
+  }
+
+  .sim-details {
+    margin-top: 1.8rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .sim-details summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-2);
+  }
+
+  .sim-local-terminal {
+    margin-top: 0.9rem;
+  }
+
+  .sim-disclaimer {
+    margin-top: 1.2rem;
+  }
+
+  @media (max-width: 860px) {
+    .sim-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sim-terminal {
+      min-height: 380px;
+    }
+
+    .sim-out {
+      height: 340px;
+    }
+  }
+</style>
