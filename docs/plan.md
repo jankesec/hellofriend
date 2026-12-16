@@ -65,7 +65,7 @@ the built browser labs sync to the same origin under `/lab/` and `/tr/lab/`.
 - [x] Provenance and publishing-readiness checks extended to casefiles
 - [x] `projects.json` entry and bilingual launch post
 - [x] Public repository: https://github.com/jankesec/hellofriend
-- [ ] Per-casefile OG images (series covers are reused for now)
+- [x] Per-casefile OG images (`/og/casefiles/<id>.png` on jankesec)
 
 ---
 
