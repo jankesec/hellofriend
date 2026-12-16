@@ -40,7 +40,7 @@ node tool/src/cli.ts verify                     # files, ids, casefile sync
 
 # 3) Checks (from the repo root)
 npm test           # tool + site tests
-npm run check      # verify + tests + site build + internal link check
+npm run check      # verify + style guard + tests + site build + link check + browser E2E
 ```
 
 ## Labs

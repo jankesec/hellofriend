@@ -51,7 +51,7 @@
         },
         {
           "title": "Modbus Application Protocol Specification V1.1b3",
-          "url": "https://modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf"
+          "url": "https://modbus.org/file/secure/modbusprotocolspecification.pdf"
         }
       ]
     },
@@ -222,7 +222,7 @@
         },
         {
           "title": "SRLabs — SnoopSnitch",
-          "url": "https://opensource.srlabs.de/projects/snoopsnitch"
+          "url": "https://github.com/srlabs/SnoopSnitch"
         },
         {
           "title": "UW — SeaGlass: Enabling City-Wide IMSI-Catcher Detection",

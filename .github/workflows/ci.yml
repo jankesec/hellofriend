@@ -35,3 +35,4 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run check:links
+      - run: node ../scripts/e2e-labs.mjs

@@ -9,7 +9,7 @@ description: >
 references:
   - https://attack.mitre.org/techniques/T1557/
   - https://attack.mitre.org/techniques/T1040/
-  - https://opensource.srlabs.de/projects/snoopsnitch
+  - https://github.com/srlabs/SnoopSnitch
 author: Sevban Dönmez
 date: 2026/12/03
 logsource:

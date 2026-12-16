@@ -196,7 +196,7 @@ not your own.
 ## References
 
 1. Osmocom, "gr-gsm." https://github.com/osmocom/gr-gsm
-2. SRLabs, "SnoopSnitch." https://opensource.srlabs.de/projects/snoopsnitch
+2. SRLabs, "SnoopSnitch." https://github.com/srlabs/SnoopSnitch
 3. Ney et al., "SeaGlass: Enabling City-Wide IMSI-Catcher Detection," UW.
    https://homes.cs.washington.edu/~yoshi/papers/seaglass-imsi-catcher-2017.pdf
 4. Ritter, DePerry, Rahimi, "I Can Hear You Now," Black Hat USA 2013.

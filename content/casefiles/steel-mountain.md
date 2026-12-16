@@ -125,7 +125,7 @@ Suricata signatures for Modbus write functions, both under `detections/`.
 3. "Mr. Robot Review: 3xpl0its.wmv," *Avast Blog*. https://blog.avast.com/2015/07/23/mr-robot-review-3xpl0its-wmv/ (accessed 2026-12-03)
 4. "Mr. Robot," *Starring the Computer*. https://www.starringthecomputer.com/feature.html?f=1238 (accessed 2026-12-03)
 5. Modbus Organization, "MODBUS Application Protocol Specification V1.1b3."
-   https://modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf (accessed 2026-12-03)
+   https://modbus.org/file/secure/modbusprotocolspecification.pdf (accessed 2026-12-03)
 6. CISA, "Compromise of U.S. Water Treatment Facility" (AA21-042A).
    https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-042a (accessed 2026-12-03)
 7. Brian Krebs, "Target Hackers Broke in Via HVAC Company," *Krebs on

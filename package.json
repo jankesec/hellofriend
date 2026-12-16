@@ -9,8 +9,9 @@
     "verify": "node tool/src/cli.ts verify",
     "build": "npm --prefix site run build",
     "check:links": "npm --prefix site run check:links",
-    "check": "npm run verify && npm run check:style && npm test && npm run build && npm run check:links",
-    "check:style": "node scripts/check-emdash.mjs"
+    "check": "npm run verify && npm run check:style && npm test && npm run build && npm run check:links && npm run test:e2e",
+    "check:style": "node scripts/check-emdash.mjs",
+    "test:e2e": "node scripts/e2e-labs.mjs"
   },
   "engines": {
     "node": ">=22"

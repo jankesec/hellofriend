@@ -164,7 +164,7 @@ no-neighbor cells, and weak-cipher attachments.
    Interception and Remote Mobile Phone Cloning with a Compromised CDMA
    Femtocell," Black Hat USA 2013 / iSEC Partners.
    https://isecpartners.github.io/femtocell/blackhat/2013/08/19/femtocell-slides.html (accessed 2026-12-03)
-7. SRLabs, "SnoopSnitch." https://opensource.srlabs.de/projects/snoopsnitch (accessed 2026-12-03)
+7. SRLabs, "SnoopSnitch." https://github.com/srlabs/SnoopSnitch (accessed 2026-12-03)
 8. MITRE ATT&CK, "T1557 Adversary-in-the-Middle."
    https://attack.mitre.org/techniques/T1557/ (accessed 2026-12-03)
 9. MITRE ATT&CK, "T1040 Network Sniffing."
