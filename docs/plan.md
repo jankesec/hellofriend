@@ -53,17 +53,19 @@ nothing moves on until its criterion is met.
 - **Exit:** `site` tests + build + link check green; every casefile has a
   runnable page in both languages.
 
-## Phase 5, Distribution (pending, done on jankesec.com)
+## Phase 5, Distribution (done)
 
-The five-part "Mr. Robot Hacking Techniques" series (EN + TR) is written and
-validated in jankesec.com. Remaining integration items:
+Live on jankesec.com and public on GitHub. Canonical casefiles sync into
+jankesec with `scripts/sync-casefiles.mjs` (`--check` drift guard in CI) and
+the built browser labs sync to the same origin under `/lab/` and `/tr/lab/`.
 
-- [ ] Add the `casefiles` collection to jankesec behind `publication.json`
-- [ ] Git submodule: `hellofriend/content/casefiles/*.md` → jankesec
-- [ ] Nav + RSS + sitemap + OG covers for `/casefiles/`
-- [ ] Wire provenance + `check:*` pipeline for the new section
-- [ ] `projects.json` entry + announcement post + launch
-- **Exit:** casefiles reachable from jankesec.com; RSS valid; repo public.
+- [x] `casefiles` collection in jankesec, synced from `content/casefiles/*.md`
+- [x] `/casefiles/` section, `/casefiles/<id>/`, `/casefiles/rss.xml`
+- [x] Nav, footer, sitemap, search index, series covers
+- [x] Provenance and publishing-readiness checks extended to casefiles
+- [x] `projects.json` entry and bilingual launch post
+- [x] Public repository: https://github.com/jankesec/hellofriend
+- [ ] Per-casefile OG images (series covers are reused for now)
 
 ---
 
