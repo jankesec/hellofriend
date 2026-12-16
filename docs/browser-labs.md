@@ -51,9 +51,12 @@ client script as JSON (`<script type="application/json" id="...-i18n">`).
    with numbered command chips.
 4. Interactive terminal with a status panel and a step checklist.
 5. Quick command buttons.
-6. "What you just did" cards (technique, real precedent, detection/defense).
-7. Collapsible local lab instructions and disclaimer.
-8. `LabNav` at the bottom of the page.
+6. Debrief panel, hidden until the flag is captured: elapsed time, command
+   count, completed steps, a lab-specific defender signal, a copy-result
+   button that copies a short shareable summary, and a hint to reset.
+7. "What you just did" cards (technique, real precedent, detection/defense).
+8. Collapsible local lab instructions and disclaimer.
+9. `LabNav` at the bottom of the page.
 
 ## Adding a lab
 

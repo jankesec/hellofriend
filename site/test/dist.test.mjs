@@ -9,6 +9,13 @@ const built = existsSync(join(DIST, "index.html"));
 const opts = { skip: built ? false : "dist/ not built yet, run npm run build first" };
 
 const LABS = ["steel-mountain", "deus-group", "hello-friend", "zer0-day", "femtocell"];
+const DEBRIEF_IDS = {
+  "steel-mountain": "sim-debrief",
+  "deus-group": "deus-debrief",
+  "hello-friend": "hello-debrief",
+  "zer0-day": "wiper-debrief",
+  femtocell: "femto-debrief",
+};
 const read = (rel) => readFileSync(join(DIST, rel), "utf8");
 const page = (route) => read(route === "/" ? "index.html" : `${route.replace(/^\//, "")}index.html`);
 
@@ -51,6 +58,19 @@ test("every lab page ships the briefing, a terminal and an i18n payload (EN + TR
     assert.ok(tr.includes('role="log"'), `${id} TR terminal missing`);
     assert.ok(tr.includes("application/json"), `${id} TR i18n payload missing`);
     assert.ok(tr.includes(`/lab/${id}/`), `${id} TR switch to EN missing`);
+  }
+});
+
+test("every lab page ships a hidden debrief panel with a copy button (EN + TR)", opts, () => {
+  for (const id of LABS) {
+    const debriefId = DEBRIEF_IDS[id];
+    for (const route of [`/lab/${id}/`, `/tr/lab/${id}/`]) {
+      const html = page(route);
+      const match = new RegExp(`<section[^>]*id="${debriefId}"[^>]*>`).exec(html);
+      assert.ok(match, `${route} missing debrief container ${debriefId}`);
+      assert.ok(/\shidden(?=[\s>])/.test(match[0]), `${route} ${debriefId} should start hidden`);
+      assert.ok(html.includes(`${debriefId}-copy`), `${route} missing copy button for ${debriefId}`);
+    }
   }
 });
 

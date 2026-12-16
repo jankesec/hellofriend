@@ -1,5 +1,10 @@
 # hellofriend
 
+[![CI](https://github.com/jankesec/hellofriend/actions/workflows/ci.yml/badge.svg)](https://github.com/jankesec/hellofriend/actions/workflows/ci.yml)
+[![Live casefiles](https://img.shields.io/badge/live-jankesec.com%2Fcasefiles-111111)](https://jankesec.com/casefiles/)
+
+Sourced Mr. Robot casefiles, five browser labs in English and Turkish, and a zero-dependency CLI. The casefiles and labs are published at [jankesec.com/casefiles](https://jankesec.com/casefiles/) and [jankesec.com/lab](https://jankesec.com/lab/).
+
 Sourced security casefiles that turn the attacks in *Mr. Robot* into real
 techniques, a content site, a CLI, and a runnable lab, all fed from one data
 source.

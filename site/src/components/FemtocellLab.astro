@@ -56,6 +56,17 @@ const copy = {
     quickLabel: "quick:",
     btnReset: "reset",
     quickAria: "Quick commands",
+    debriefAria: "Mission debrief",
+    debriefKicker: "Debrief",
+    debriefTitle: "Flag captured",
+    debriefTime: "Time",
+    debriefCommands: "Commands",
+    debriefSteps: "Steps",
+    debriefSignalLabel: "Defender signal",
+    debriefSignal: "An unknown cell ID and LAC, no advertised neighbors, and a forced A5/0 cipher.",
+    debriefCopy: "Copy result",
+    debriefCopied: "Copied",
+    debriefHint: "Reset the lab to try again.",
     didHead: "What you just did",
     casefileLink: "casefile →",
     cards: [
@@ -129,6 +140,17 @@ const copy = {
     quickLabel: "hızlı:",
     btnReset: "sıfırla",
     quickAria: "Hızlı komutlar",
+    debriefAria: "Oturum özeti",
+    debriefKicker: "Debrief",
+    debriefTitle: "Flag alındı",
+    debriefTime: "Süre",
+    debriefCommands: "Komut",
+    debriefSteps: "Adım",
+    debriefSignalLabel: "Savunmacı sinyali",
+    debriefSignal: "Bilinmeyen cell ID ve LAC, duyurulmayan neighbor list ve zorlanmış A5/0 cipher.",
+    debriefCopy: "Sonucu kopyala",
+    debriefCopied: "Kopyalandı",
+    debriefHint: "Tekrar denemek için lab'ı sıfırla.",
     didHead: "Az önce ne yaptın",
     casefileLink: "casefile →",
     cards: [
@@ -167,6 +189,13 @@ const scriptStrings = {
   statusUninspected: t.statusUninspected,
   statusLegit: t.statusLegit,
   statusRogue: t.statusRogue,
+  lang,
+  lab: "femtocell",
+  debrief: {
+    signal: t.debriefSignal,
+    copy: t.debriefCopy,
+    copied: t.debriefCopied,
+  },
 };
 ---
 
@@ -280,6 +309,36 @@ const scriptStrings = {
   <button type="button" class="sim-btn sim-btn-ghost" data-cmd="help">help</button>
 </div>
 
+<section class="sim-debrief" id="femto-debrief" hidden aria-live="polite" aria-label={t.debriefAria}>
+  <div class="sim-debrief-head">
+    <span class="sim-debrief-kicker">{t.debriefKicker}</span>
+    <h2 class="sim-debrief-title">{t.debriefTitle}</h2>
+  </div>
+  <dl class="sim-debrief-stats">
+    <div>
+      <dt>{t.debriefTime}</dt>
+      <dd id="femto-debrief-time">0:00</dd>
+    </div>
+    <div>
+      <dt>{t.debriefCommands}</dt>
+      <dd id="femto-debrief-commands">0</dd>
+    </div>
+    <div>
+      <dt>{t.debriefSteps}</dt>
+      <dd id="femto-debrief-steps">0/4</dd>
+    </div>
+  </dl>
+  <p class="sim-debrief-signal">
+    <span>{t.debriefSignalLabel}</span>
+    <span>{t.debriefSignal}</span>
+  </p>
+  <div class="sim-debrief-foot">
+    <button type="button" class="sim-btn sim-debrief-copy" id="femto-debrief-copy">{t.debriefCopy}</button>
+    <span class="sim-debrief-feedback" id="femto-debrief-feedback" role="status" aria-live="polite"></span>
+    <span class="sim-debrief-hint">{t.debriefHint}</span>
+  </div>
+</section>
+
 <section class="section">
   <div class="section-head">
     <h2>{t.didHead}</h2>
@@ -339,6 +398,7 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
     runCommand,
     type FemtoState,
   } from "../lib/femto-sim";
+  import { buildDebriefText, formatDuration } from "../lib/debrief";
 
   const i18nEl = document.getElementById("femto-i18n");
   const t = (
@@ -356,6 +416,13 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
           statusUninspected: "not inspected yet",
           statusLegit: "legit · inspected",
           statusRogue: "likely rogue · inspected",
+          lang: "en",
+          lab: "femtocell",
+          debrief: {
+            signal: "An unknown cell ID and LAC, no advertised neighbors, and a forced A5/0 cipher.",
+            copy: "Copy result",
+            copied: "Copied",
+          },
         }
   ) as {
     bootHint: string;
@@ -369,6 +436,9 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
     statusUninspected: string;
     statusLegit: string;
     statusRogue: string;
+    lang: "en" | "tr";
+    lab: string;
+    debrief: { signal: string; copy: string; copied: string };
   };
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -379,6 +449,15 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
   const terminal = $<HTMLElement>("femto-terminal");
   const card = $<HTMLDivElement>("femto-card");
   const cellsEl = $<HTMLDivElement>("femto-cells");
+  const debriefEl = $<HTMLElement>("femto-debrief");
+  const debriefCopyBtn = $<HTMLButtonElement>("femto-debrief-copy");
+  const debriefFeedback = $<HTMLSpanElement>("femto-debrief-feedback");
+
+  const STEPS_TOTAL = 4;
+  let startedAt = performance.now();
+  let flaggedAt: number | null = null;
+  let commandCount = 0;
+  let copyTimer: number | undefined;
 
   let state: FemtoState = createInitialState();
   const history: string[] = [];
@@ -467,14 +546,38 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
       const step = li.dataset.step ?? "";
       li.classList.toggle("is-done", Boolean((state.steps as Record<string, boolean>)[step]));
     }
+
+    if (state.flag) {
+      if (flaggedAt === null) flaggedAt = performance.now();
+      const stepsDone = Object.values(state.steps as Record<string, boolean>).filter(Boolean).length;
+      $("femto-debrief-time").textContent = formatDuration(flaggedAt - startedAt);
+      $("femto-debrief-commands").textContent = String(commandCount);
+      $("femto-debrief-steps").textContent = `${stepsDone}/${STEPS_TOTAL}`;
+      debriefEl.hidden = false;
+    } else {
+      flaggedAt = null;
+      debriefEl.hidden = true;
+      if (copyTimer !== undefined) {
+        window.clearTimeout(copyTimer);
+        copyTimer = undefined;
+      }
+      debriefCopyBtn.textContent = t.debrief.copy;
+      debriefFeedback.textContent = "";
+    }
   }
 
   function execute(raw: string) {
     const text = raw.trim();
     if (!text) return;
+    commandCount += 1;
     appendLine(`observer@femtocell:~$ ${text}`, "cmd");
     const result = runCommand(text, state);
     state = result.state;
+    if (text === "reset") {
+      startedAt = performance.now();
+      commandCount = 0;
+      flaggedAt = null;
+    }
     if (result.clear) {
       out.replaceChildren();
     } else {
@@ -483,6 +586,56 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
     updateStatus();
     scrollOut();
   }
+
+  async function copyDebrief() {
+    const stepsDone = Object.values(state.steps as Record<string, boolean>).filter(Boolean).length;
+    const text = buildDebriefText({
+      lab: t.lab,
+      elapsedMs: (flaggedAt ?? performance.now()) - startedAt,
+      commands: commandCount,
+      stepsDone,
+      stepsTotal: STEPS_TOTAL,
+      signal: t.debrief.signal,
+      lang: t.lang,
+    });
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      ta.remove();
+    }
+    const shown = ok ? t.debrief.copied : t.debrief.copy;
+    debriefCopyBtn.textContent = shown;
+    debriefFeedback.textContent = ok ? t.debrief.copied : "";
+    if (copyTimer !== undefined) window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
+      debriefCopyBtn.textContent = t.debrief.copy;
+      debriefFeedback.textContent = "";
+      copyTimer = undefined;
+    }, 1500);
+  }
+
+  debriefCopyBtn.addEventListener("click", () => {
+    void copyDebrief();
+  });
 
   function runFromInput(value: string) {
     if (value.trim()) {
@@ -975,6 +1128,109 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
     color: var(--muted);
   }
 
+  .sim-debrief {
+    margin-top: 1rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.15rem;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .sim-debrief[hidden] {
+    display: none;
+  }
+
+  .sim-debrief-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .sim-debrief-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .sim-debrief-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .sim-debrief-stats {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .sim-debrief-stats div {
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    padding: 0.55rem 0.7rem;
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .sim-debrief-stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .sim-debrief-stats dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .sim-debrief-signal {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .sim-debrief-signal span:first-child {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .sim-debrief-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .sim-debrief-feedback {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text);
+  }
+
+  .sim-debrief-hint {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
   .sim-details {
     margin-top: 1.8rem;
     border: 1px solid var(--line-2);
@@ -1013,6 +1269,16 @@ Neighbors: (none)                       # keeps the phone pinned to the catcher<
 
     .sim-out {
       height: 340px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .sim-debrief-stats {
+      grid-template-columns: 1fr;
+    }
+
+    .sim-debrief-hint {
+      margin-left: 0;
     }
   }
 </style>
