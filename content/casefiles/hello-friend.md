@@ -55,7 +55,7 @@ sudo aireplay-ng -0 5 -a <BSSID> wlan0mon # force a re-handshake (own AP only)
 aircrack-ng -w wordlist.txt capture-01.cap
 ```
 
-A passphrase from the lab wordlist falls in seconds; a long random one does not. WPS PINs are a separate bypass, so disable WPS on networks that still expose it. The Mr. Robot Hacking Techniques series covers the key derivation, the handshake capture and the defense in more depth.
+A passphrase from the lab wordlist falls in seconds; a long random one does not. WPS PINs are a separate bypass, so disable WPS on networks that still expose it.
 
 ## Detection
 
